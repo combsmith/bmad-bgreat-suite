@@ -76,6 +76,8 @@ bash tools/test-repo-settings.sh || status=1
 exit $status
 ```
 
+**Note:** The validation block above is intended to be saved as a script file and executed, not pasted directly into an interactive shell, since `exit $status` will terminate your shell session. To run the checks interactively, execute each `bash tools/…` command separately.
+
 ### Secret Scan (mirrors CI `secret-scan` job)
 
 Run this separately before opening a PR — especially after adding templates, workflow docs, or config examples that might contain accidental credentials. Requires [gitleaks](https://github.com/gitleaks/gitleaks#installing) to be installed locally.
@@ -84,7 +86,7 @@ Run this separately before opening a PR — especially after adding templates, w
 gitleaks detect --source . --redact --verbose --exit-code 1
 ```
 
-The CI `secret-scan` job (`.github/workflows/ci.yml` lines 133–164) runs this same command and will fail the workflow on any detected secrets. Running it locally first avoids a CI-blocking failure after push.
+The CI `secret-scan` job (`.github/workflows/ci.yml` starting at line 172, with the gitleaks step at line 189) runs this same command and will fail the workflow on any detected secrets. Running it locally first avoids a CI-blocking failure after push.
 
 ## Required Environment Variables
 
