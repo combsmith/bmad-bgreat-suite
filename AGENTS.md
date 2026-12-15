@@ -97,8 +97,8 @@ No test runner. Structural validation is performed by `bash tools/validate-skill
 - SKILL.md and `bmad-skill-manifest.yaml` present for every agent and workflow
 - `workflow.md`, `steps/`, `templates/` present for every workflow
 - Step file naming convention (`step-NN-*.md`)
-- Relative path references resolve to real files
-- Template frontmatter contains required fields (`status`, `stepsCompleted`)
+- Relative path references in workflow.md, step files, and standalone skill files resolve to real files
+- Template frontmatter: workflow templates require both `status` and `stepsCompleted`; standalone and shared templates require only `status`
 - Every agent, workflow, and standalone skill directory is registered in `module-help.csv`
 - `module-help.csv` menu codes are unique and exactly 2 characters
 - Config variable references exist in `module.yaml`
