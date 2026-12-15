@@ -35,10 +35,80 @@ src/
 │       ├── workflow.md           # Orchestrator
 │       ├── steps/                # Sequential step files
 │       └── templates/            # Output document templates
+├── skills/           # Standalone skills (single-step, no workflow structure)
+│   └── {name}/
+│       ├── SKILL.md
+│       ├── bmad-skill-manifest.yaml
+│       └── templates/    # Optional output templates
 ├── templates/        # Shared templates (production readiness checklist)
 ├── module.yaml       # Module configuration
 └── module-help.csv   # Skill registry
 ```
+
+## Tech Stack
+
+- **Type:** Content-only (Markdown + YAML — no compiled code)
+- **Runtime:** None (workflow definitions executed by the BMAD Method runtime)
+- **Validation:** PyYAML (`pip install pyyaml`) for YAML syntax checks
+- **CI:** GitHub Actions — validate YAML, module structure, module-help.csv, skill integrity, gitleaks secret scan
+
+## Local Dev Commands
+
+```bash
+# Install validation dependency
+pip install pyyaml
+
+# Validate all YAML files
+status=0
+files=$(find . \( -name '*.yaml' -o -name '*.yml' \) -not -path '*/node_modules/*' -not -path '*/.git/*') || { echo "YAML file discovery failed"; status=1; }
+while IFS= read -r file; do
+  if ! python3 -c "import yaml, sys; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))" "$file"; then
+    echo "Invalid YAML: $file"
+    status=1
+  fi
+done <<< "$files"
+
+# Validate skill and workflow structural integrity (main test command)
+bash tools/validate-skills.sh || status=1
+
+# Validate repo-settings script coverage
+bash tools/test-repo-settings.sh || status=1
+
+exit $status
+```
+
+**Note:** The validation block above is intended to be saved as a script file and executed, not pasted directly into an interactive shell, since `exit $status` will terminate your shell session. To run the checks interactively, execute each `bash tools/…` command separately.
+
+### Secret Scan (mirrors CI `secret-scan` job)
+
+Run this separately before opening a PR — especially after adding templates, workflow docs, or config examples that might contain accidental credentials. Requires [gitleaks](https://github.com/gitleaks/gitleaks#installing) to be installed locally.
+
+```bash
+# Scan git history for secrets
+gitleaks detect --source . --redact --verbose --exit-code 1
+
+# Also scan working-tree files for uncommitted secrets
+gitleaks dir --redact --verbose --exit-code 1
+```
+
+The CI `secret-scan` job (`.github/workflows/ci.yml` starting at line 172, with the gitleaks step at line 189) runs this same command and will fail the workflow on any detected secrets. Running it locally first avoids a CI-blocking failure after push.
+
+## Required Environment Variables
+
+None — this is a content-only repository with no runtime secrets or API keys.
+
+## Testing Framework
+
+No test runner. Structural validation is performed by `bash tools/validate-skills.sh`, which checks:
+
+- SKILL.md and `bmad-skill-manifest.yaml` present for every agent and workflow
+- `workflow.md`, `steps/`, `templates/` present for every workflow
+- Step file naming convention (`step-NN-*.md`)
+- Relative path references in workflow.md, step files, and standalone skill files resolve to real files
+- Template frontmatter: workflow templates require both `status` and `stepsCompleted`; standalone and shared templates require only `status`
+- Every agent, workflow, and standalone skill directory is registered in `module-help.csv`
+- `module-help.csv` menu codes are unique and exactly 2 characters
+- Config variable references exist in `module.yaml`
 
 ## Development Standards
 
