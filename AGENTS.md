@@ -61,7 +61,7 @@ pip install pyyaml
 # Validate all YAML files
 status=0
 while IFS= read -r file; do
-  if ! python3 -c "import yaml, sys; yaml.safe_load(open(sys.argv[1]))" "$file"; then
+  if ! python3 -c "import yaml, sys; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))" "$file"; then
     echo "Invalid YAML: $file"
     status=1
   fi
