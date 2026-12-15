@@ -60,12 +60,13 @@ pip install pyyaml
 
 # Validate all YAML files
 status=0
+files=$(find . \( -name '*.yaml' -o -name '*.yml' \) -not -path '*/node_modules/*' -not -path '*/.git/*') || { echo "YAML file discovery failed"; status=1; }
 while IFS= read -r file; do
   if ! python3 -c "import yaml, sys; yaml.safe_load(open(sys.argv[1], encoding='utf-8'))" "$file"; then
     echo "Invalid YAML: $file"
     status=1
   fi
-done < <(find . \( -name '*.yaml' -o -name '*.yml' \) -not -path '*/node_modules/*' -not -path '*/.git/*')
+done <<< "$files"
 
 # Validate skill and workflow structural integrity (main test command)
 bash tools/validate-skills.sh || status=1
@@ -83,7 +84,11 @@ exit $status
 Run this separately before opening a PR — especially after adding templates, workflow docs, or config examples that might contain accidental credentials. Requires [gitleaks](https://github.com/gitleaks/gitleaks#installing) to be installed locally.
 
 ```bash
+# Scan git history for secrets
 gitleaks detect --source . --redact --verbose --exit-code 1
+
+# Also scan working-tree files for uncommitted secrets
+gitleaks dir --redact --verbose --exit-code 1
 ```
 
 The CI `secret-scan` job (`.github/workflows/ci.yml` starting at line 172, with the gitleaks step at line 189) runs this same command and will fail the workflow on any detected secrets. Running it locally first avoids a CI-blocking failure after push.
