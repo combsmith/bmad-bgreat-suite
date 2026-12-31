@@ -53,11 +53,12 @@ on:
 permissions: {}
 
 # Repo-specific (not in the template): one slot per pull request, or per ref
-# otherwise. A merge_group run is never cancelled: a cancelled required check
-# ejects the queue entry.
+# otherwise. Only a pull request run is cancelled by a newer push to it. A
+# merge_group run is never cancelled (a cancelled required check ejects the
+# queue entry), and a push to main is never cancelled by the next one.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name != 'merge_group' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   sonarcloud:
