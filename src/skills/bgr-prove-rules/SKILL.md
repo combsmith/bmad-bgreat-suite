@@ -98,7 +98,7 @@ Use the standard to say whether it is needed, worth considering or not needed, a
 - [ ] Every domain logic file is in scope, or is named with a reason.
 - [ ] Every stated rule has code and a test, or is reported as missing.
 - [ ] The last run was made after the last code change.
-- [ ] For each file: mutants = killed + recorded as equivalent. Nothing is hidden behind a percentage, and no timeout, crash or error is counted as killed.
+- [ ] For each file: mutants = killed + recorded as equivalent. Mutants that do not compile (Stryker `CompileError`, cargo-mutants `unviable`) cannot run: leave them out of the total and report their count apart. Nothing is hidden behind a percentage, and no timeout, crash or error is counted as killed.
 - [ ] Every function and limit in scope had a mutant, or was broken by hand.
 - [ ] Each equivalent mutant has a reason, and the report says that a reviewer must accept it.
 - [ ] The pull request check was seen to fail when a rule's test was removed, and the report says whether CI is set up.

@@ -27,10 +27,12 @@ npx stryker run --mutate src/domain/tab.ts:10-40            # lines of one file
 - The JSON report is off by default. Add `json` to `reporters`; it goes to `reports/mutation/mutation.json`. In CI, read that report:
 
   ```bash
-  # fails if there are no mutants, or if one is neither killed, unable to compile, nor switched off with a reason
-  jq -e '[.files[].mutants[].status] | length > 0 and all(. == "Killed" or . == "CompileError" or . == "Ignored")' \
+  # fails if none was killed, or if any mutant is neither killed nor unable to compile
+  jq -e '[.files[].mutants[].status] | any(. == "Killed") and all(. == "Killed" or . == "CompileError")' \
     reports/mutation/mutation.json
   ```
+
+  An `Ignored` mutant fails this check on purpose: a `// Stryker disable` comment or a mutator excluded in the settings can hide a survivor. List the ignored mutants and compare them with the recorded, reviewed equivalents. A `CompileError` mutant cannot run, so it is not counted as killed or as equivalent.
 
 - `thresholds.break` makes a low score exit 1. Its default is `null`, which never fails. It does not catch timeouts.
 - `--incremental` reuses old results. It does not notice changes to dependencies, settings or other files. Use `--force` for the scheduled run.

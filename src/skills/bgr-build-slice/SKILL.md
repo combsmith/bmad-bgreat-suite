@@ -30,7 +30,7 @@ Read the first two before step 1, and the language's section on how a command is
 
 Stop and report `BLOCKED` if one of these fails. Do not work around it.
 
-- [ ] The model is valid: the validator exits 0, or the pull request records the reviewer's check that the standard asks for until the validator is released.
+- [ ] The model is valid: the validator exits 0, and, until the validator is released, the pull request also records the reviewer's check that the standard asks for. A passing branch validator alone is not enough.
 - [ ] The slice is ready: its `description` does not start with `NOT READY:`.
 - [ ] Every event the slice uses is declared in the model. The slices that emit the others need not be built yet: this slice needs only the shared code for those events.
 - [ ] If the slice stores an event about a person, the choice between an id and encryption is made.

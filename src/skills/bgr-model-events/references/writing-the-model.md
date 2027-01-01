@@ -30,7 +30,7 @@ The language reference defines every field and operator. Keep it open, and copy 
 ## Cases
 
 - Write the cases from the facts, not from the rules you just wrote. Otherwise they repeat your mistakes.
-- For each limit, write the last value that is allowed and the first that is not.
+- For each limit that a command or aggregate refuses, write the last value that is allowed and the first that is not. A limit in a value type has no refused case: write only the allowed edge, and leave the refusal to the type.
 - Cover the gaps the validator leaves. The language's section "What is not checked" lists them. Add a case for each conditional `emits`, each branch of an `if` or `match`, and, for each command, the aggregate's own refusals it can give.
 - Use invented ids and values.
 

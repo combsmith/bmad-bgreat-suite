@@ -51,7 +51,7 @@ Read [`references/finding-the-model.md`](./references/finding-the-model.md) befo
 
 1. **Collect the facts.** List every rule, limit, state and outcome in the input, each with where it came from.
 2. **Storm the events.** Put them on a timeline, in the business's own words. Walk it forward for the normal course, then again for what can go wrong, run late or be undone.
-3. **Draw the contexts.** Split where a word changes meaning or a different group owns the rules. Each context gets its own model.
+3. **Draw the contexts.** Split where a word changes meaning or a different group owns the rules. Look at each context on its own; step 4 says which ones get a model.
 4. **Choose the path for each context** with the standard's table. Give the facts that decided it. For a complex context, also choose how its rules will be proved, from the standard's table under "Which to choose". Whether a failure is unacceptable is the owner's call: headless, give your reading. Record both in the architecture document, or put the text to record in your report if there is none. **A simple context stops here:** it has no event model.
 5. **Find the aggregates.** Group the events that share a rule which must hold at every moment. Keep each aggregate as small as its rules allow.
 6. **Add the edges and cut the slices,** using the standard's slice types. A slice that needs two commands is two slices.
