@@ -42,7 +42,7 @@ The language reference defines every field and operator. Keep it open, and copy 
 
 ## Usual mistakes
 
-- **An `emits` condition that hides a refusal.** For "opening an open door changes nothing", write `when` as "not open already", not as "closed". Otherwise a door that is out of use accepts the command in silence.
+- **An `emits` condition that hides a refusal.** For "opening an open door changes nothing", write `when` as "not open already", not as "closed". Otherwise a door that is out of use accepts the command in silence. If a door can be open and out of use at once, only a precondition on its state refuses the command.
 - **A prose rule.** A rule is an operator tree. Text belongs in `description`, where it changes nothing.
 - **A rule only in a description.** If it matters, it is a rule and a case. If the language cannot say it, report it.
 - **A clock.** There is no "now". Pass the date in.
