@@ -13,7 +13,7 @@ Read only the part for your language. Checked on 2027-01-01 against each tool's 
 
 **No finding is not a pass.** If the run tested no mutants, check the scope. A wrong path looks the same as a clean result.
 
-**Diff modes miss a weakened test.** A pull request that changes only tests finds no mutants and passes. Run everything if it is quick enough. If not, and the tests of domain logic changed, run on the domain files they cover.
+**Diff modes miss a weakened test.** A pull request that changes only tests finds no mutants and passes. The standard counts the code that a changed or removed test covers as in scope. Run everything if it is quick enough; if not, add those domain files to the run by name.
 
 ## TypeScript and JavaScript: StrykerJS
 
@@ -32,7 +32,7 @@ npx stryker run --mutate src/domain/tab.ts:10-40            # lines of one file
     reports/mutation/mutation.json
   ```
 
-  An `Ignored` mutant fails this check on purpose: a `// Stryker disable` comment or a mutator excluded in the settings can hide a survivor. List the ignored mutants and compare them with the recorded, reviewed equivalents. A `CompileError` mutant cannot run, so it is not counted as killed or as equivalent.
+  An `Ignored` mutant fails this check on purpose: a `// Stryker disable` comment or a mutator excluded in the settings can hide a survivor. List the ignored mutants and compare them with the reviewed record. List each `CompileError` mutant too.
 
 - `thresholds.break` makes a low score exit 1. Its default is `null`, which never fails. It does not catch timeouts.
 - `--incremental` reuses old results. It does not notice changes to dependencies, settings or other files. Use `--force` for the scheduled run.
@@ -62,7 +62,7 @@ find mutants -name '*.meta' -exec cat {} + |
   jq -es '[.[].exit_code_by_key[]] | length > 0 and all(. == 1)'
 ```
 
-An equivalent mutant fails this check. Rewrite the code so that it goes away, or compare the names that are not 1 with the recorded ones.
+A recorded mutant, equivalent or non-ending, fails this check. Rewrite the code so that it goes away, or compare the names that are not 1 with the record.
 
 - The documentation describes `mutmut run --exit-code`. Version 3.10.0 does not have it.
 - It changes code inside functions only. Break limits, other constants and default values of fields by hand, one at a time, and check that a test fails.

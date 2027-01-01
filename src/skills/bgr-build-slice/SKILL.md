@@ -56,9 +56,9 @@ What each slice type needs:
 
 | Type | Domain code | Around it |
 |---|---|---|
-| State change | Decide, and apply its events | Handler, append with a conflict check |
+| State change | Decide, starting with who may issue the command, and apply its events | Handler, append with a conflict check |
 | State view | The projection | Projector, query, rebuild |
-| Automation | The policy: event and row in, command or nothing out | Processor that does not run in a rebuild |
+| Automation | The policy: event and row in, command or nothing out | Processor that issues as an automation and does not run in a rebuild |
 | Translation | External input in, command out | Input adapter that checks the input and drops repeats |
 
 ## Output
@@ -70,7 +70,7 @@ What each slice type needs:
   3. **Shared code touched,** and why.
   4. **Adapter tests** run, and against what. Say plainly if a test ran against a stand-in and not the real store.
   5. **Assumptions.**
-  6. **Not done:** anything the slice will need before production, such as a broker adapter, an entry point, or the process that runs the relay.
+  6. **Not done:** anything the slice will need before production, such as a broker adapter, an entry point with the adapter that finds out who the issuer is, or the process that runs the relay.
 
 ## Done when
 

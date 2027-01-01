@@ -50,9 +50,23 @@ Headless: take the first when the input says the rule must never be broken. If i
 
 **States.** Write down which events are allowed in which state. If every event is always allowed, there is no lifecycle; do not make one up.
 
+## Who may do it
+
+Find out for each command. People often leave it out because it seems obvious to them.
+
+| Ask | What it finds |
+|---|---|
+| Who does this today, and who must not? | The roles, and the refused case |
+| Any of them, or only their own? | A rule about the issuer's identity |
+| May someone do it on behalf of another? | A second role, with other rules |
+| Does it also happen by itself: a timer, another event, a message from outside? | An automation |
+| Is it really open to everyone, strangers included? | The only reason to write `anyone` |
+
+A role is the capacity someone acts in, not a job title or an account. How a person signs in does not belong in the model. If a rule needs more about the issuer than role and identity, such as their branch or rank, the language cannot say it: report it.
+
 ## Edges and slices
 
-- For each event: who or what causes it, and with what information? That is the command.
+- For each event: who or what causes it, and with what information? That is the command, and who may issue it.
 - For each screen, report or decision: what does it need to show? That is the read model. Trace every field back to an event. A field with no event behind it is a missing event, or a missing field on one.
 - For each "when this happens, then do that": that is an automation. Say what it does when its condition is false.
 

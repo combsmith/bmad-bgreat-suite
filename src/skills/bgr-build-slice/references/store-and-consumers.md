@@ -45,9 +45,9 @@ Decide again on every try: the answer may now be a refusal. Never retry a refusa
 
 ## Repeated commands
 
-A caller that hears nothing will send the command again. Pick one of the strategies in the CQRS rules, and do not count on the lifecycle to catch it: adding the same item twice is often allowed. With a key from the caller, store the key with the events in the same transaction, for example in their `metadata`. The same key with different content is a mistake by the caller: refuse it, do not answer as if it had worked.
+A caller that hears nothing will send the command again. Pick one of the strategies in the CQRS rules, and do not count on the lifecycle to catch it: adding the same item twice is often allowed. With a key from the caller, store the key with the events in the same transaction, for example in their `metadata`. The same key with different content is a mistake by the caller: refuse it, do not answer as if it had worked. The issuer counts as content. Check that the issuer is permitted before you look for the key, or the answer tells a stranger what happened.
 
-**Test:** the same command twice stores its events once, and the second call gets an answer the caller can use; the same key with different content is refused.
+**Test:** the same command twice stores its events once, and the second call gets an answer the caller can use; the same key with different content, or from another issuer, is refused.
 
 ## Publish
 
@@ -83,10 +83,10 @@ Every consumer will see repeats.
 - Record what was handled **in the same transaction** as its effect. Key it as the CQRS rules say.
 - Keep the record when a projection deletes its row. Otherwise a late repeat of an old event brings the row back.
 - Inside the context, if an event arrives ahead of an earlier one of its stream, stop or wait. Do not skip it and do not apply it. A consumer in another context cannot do this: it sees only published types, so gaps are normal. If it needs to notice a loss, number the published events on their own.
-- A projector that follows the event table by position has the same problem as the relay: a late commit is skipped. Use the same kind of check.
+- A projector that reads the event table must find late commits too. Ask what it has not handled yet, as the relay does, not what comes after the last position.
 - When the effect is outside the database, such as sending a message, pass the event's id as the receiver's idempotency key if it takes one. If not, say that it can happen twice.
 
-**Tests:** the same event twice gives the same rows; an insert repeated after its delete leaves no row; inside the context, a gap in a stream is not passed over.
+**Tests:** the same event twice gives the same rows; an insert repeated after its delete leaves no row; inside the context, a gap in a stream is not passed over; an event that commits after a later one was projected still reaches the rows.
 
 ## Rebuild
 

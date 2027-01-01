@@ -5,15 +5,23 @@
 Two pure functions carry a state change:
 
 ```text
-decide(state or none, command) -> events, or one named refusal
-apply(state or none, event)    -> new state
+decide(issuer, state or none, command) -> events, or one named refusal
+apply(state or none, event)            -> new state
 ```
 
 The state is every stored event of the instance, applied in order. The handler only loads, calls `decide`, and appends.
 
-`decide` follows the fixed order that the language gives under "How a command is decided". Keep that order: it settles which refusal the caller sees when several would fit. After the events are applied, check the aggregate's invariants. A broken one is a bug, so fail loudly; it is not a refusal.
+`decide` follows the fixed order that the language gives under "How a command is decided". Keep that order: it settles which refusal the caller sees when several would fit. The first step, whether the issuer is permitted, is domain logic like the rest. Make it a small pure function of the issuer alone, which `decide` calls first. After the events are applied, check the aggregate's invariants. A broken one is a bug, so fail loudly; it is not a refusal.
 
 Stored events are facts. When `apply` replays them, do not run the command's preconditions again: a rule may have changed since. If `apply` cannot tell the next state, because the event is unknown or no transition fits, fail loudly.
+
+## The issuer
+
+The issuer is one of three things: someone in a role, with an id; an automation; or a person with no role. Give it a type of its own and pass it beside the command, never as a field of it: what a caller writes in a request proves nothing.
+
+Finding out who the issuer is belongs to an adapter at the entry point. It turns a checked identity into an issuer, or into a person with no role. The model does not say where roles are kept, or which one counts when a person holds several: take what the repo has, or list it as an assumption. Only the service's own processors and translations may create the automation issuer.
+
+**Tests:** besides the cases, each role and kind of issuer that the command does not permit is refused, also when the instance does not exist. At the entry point, if this slice has one, a request that claims a role it does not hold is refused.
 
 ## Where each part lives
 
@@ -22,7 +30,8 @@ Stored events are facts. When `apply` replays them, do not run the command's pre
 | Value type, entity | A type that cannot hold a bad value | Shared with the aggregate |
 | Event and its `changes` | A type, and a branch of `apply` | Shared with the aggregate |
 | Aggregate invariants, lifecycle, refusals | Checks that every command passes through | The aggregate |
-| A command's `requires` and `emits` | `decide` for that command | The slice |
+| Roles | The issuer type | Shared by the context |
+| A command's `issued_by`, `requires` and `emits` | `decide` for that command | The slice |
 | `read_models` and `projections` | A pure function from row and event to a new row, or none | The slice |
 | `policies`, `translations` | A pure function that returns commands | The slice |
 | `queries` | A read of the projection | The slice of its read model |
@@ -35,7 +44,7 @@ If a second slice needs a rule that lives in the first, move the rule to the agg
 
 | Slice type | Test |
 |---|---|
-| State change | Apply `given`, decide `when`, compare the events exactly, or the refusal by name. Compare `state` too when the case gives it |
+| State change | Apply `given`, decide `when` as the `issuer`, compare the events exactly, or the refusal by name. Compare `state` too when the case gives it |
 | State view | Project `given`, compare all rows |
 | Automation | Project `given`, pass the `when` event to the policy, compare all commands |
 | Translation | Pass `when`, compare all commands |
@@ -65,4 +74,4 @@ Notes where languages differ. Read only yours:
 
 ## Event envelope
 
-The model leaves out the fields around an event: its id, type, sequence number, timestamp, shape version and metadata. The CQRS rules list them. Add them in the handler or the store adapter, from ports for the clock and for new ids, so that the domain code stays pure.
+The model leaves out the fields around an event: its id, type, sequence number, timestamp, shape version and metadata. The CQRS rules list them. Add them in the handler or the store adapter, from ports for the clock and for new ids, so that the domain code stays pure. The `user_id` is the issuer's id; an automation has none.

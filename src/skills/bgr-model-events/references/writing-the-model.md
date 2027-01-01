@@ -4,10 +4,10 @@ The language reference defines every field and operator. Keep it open, and copy 
 
 ## Order of writing
 
-1. Enums and value types, with their limits.
-2. Aggregates: identity, state, invariants, lifecycle, refusals.
+1. Roles, enums and value types, with their limits.
+2. Aggregates: identity, state, invariants, refusals, and a lifecycle if there are real states.
 3. Events and what each one changes.
-4. Commands: fields, preconditions with a rejection each, and the events they emit.
+4. Commands: who may issue them, fields, preconditions with a rejection each, and the events they emit.
 5. Read models, queries, policies, external inputs and translations.
 6. Slice files, each with its cases.
 
@@ -18,10 +18,14 @@ The language reference defines every field and operator. Keep it open, and copy 
 | Says what a value can be at all, so that breaking it is bad input and not a refusal | The value type. It has no refused case: the validator rejects such case data |
 | Must be true after every event | An aggregate invariant, **and** a precondition on each command that could break it |
 | Decides whether one command is allowed, and the caller should hear why | That command's preconditions, with its own rejection |
+| Says which roles may do something at all | The command's `issued_by` |
+| Says which instances one of those roles may do it to | A precondition on `issuer.id`, limited to that role |
 | Says what can follow what | The lifecycle |
 | Picks between two next states | A guard on each transition |
 
 **Order matters.** Preconditions run in the order written, and all of them run before the lifecycle is checked. So a limit can hide the real reason: "too many revisions" for a job that is already closed. Where that matters, make the precondition hold outside its state, with `implies: [<in that state>, <the rule>]`. The lifecycle then gives its own refusal.
+
+**When nobody has said who may issue a command,** leave out its `issued_by`, and `issuer` in its cases. The validator then refuses the model, which is right: nobody can build from it by mistake. Mark the slice `NOT READY:` as well. These findings hide the later checks, so check the rest in a scratch copy outside the repo's model folder. There, and only there, write `{ anyone: true }` in the gaps. Delete the copy, and report both results.
 
 **State that is not there yet,** such as a price before the quote, is an optional field, read with `or_else` or `unwrap`. Choose the fallback so that it can never make a wrong command pass.
 
@@ -31,7 +35,7 @@ The language reference defines every field and operator. Keep it open, and copy 
 
 - Write the cases from the facts, not from the rules you just wrote. Otherwise they repeat your mistakes.
 - For each limit that a command or aggregate refuses, write the last value that is allowed and the first that is not. A limit in a value type has no refused case: write only the allowed edge, and leave the refusal to the type.
-- Cover the gaps the validator leaves. The language's section "What is not checked" lists them. Add a case for each conditional `emits`, each branch of an `if` or `match`, and, for each command, the aggregate's own refusals it can give.
+- Cover the gaps the validator leaves. The language's section "What is not checked" lists them. Add a case for each conditional `emits`, each branch of an `if` or `match`, and, for each command, the aggregate's own refusals it can give. Where roles are treated differently, give each role a case. Where an automation reads a row, add a case without the row.
 - Use invented ids and values.
 
 ## Usual mistakes
@@ -67,6 +71,6 @@ Exit code 0 means valid. 1 lists the problems. 2 or 70 means it gave no verdict,
 
 The standard asks a **reviewer** to check the model by hand and record it on the model's pull request. Running the validator from a branch helps the reviewer but does not replace the check, and you cannot be the reviewer of your own model. Prepare it:
 
-1. Work through the four points that the standard lists for the interim check.
+1. Work through the points that the standard lists for the interim check.
 2. Put the result of each in the pull request, with the validator's output if you ran it.
 3. Say that the reviewer's check is still to be done. Stories wait for it.

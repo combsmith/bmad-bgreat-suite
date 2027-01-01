@@ -28,7 +28,7 @@ Read the standard and the language before step 1. Use a local checkout if you ha
 
 ## Two ways to run
 
-**Guided, with a person.** Take one step at a time, show what you have, and ask about what is missing. Ask for facts ("How many times can a loan be renewed?"), not for modeling decisions. Speak in `{communication_language}` if the module is configured.
+**Guided, with a person.** Take one step at a time, show what you have, and ask about what is missing. Ask for facts ("How many times can a loan be renewed?", "Who may renew it?"), not for modeling decisions. Speak in `{communication_language}` if the module is configured.
 
 **Headless, with nobody to ask.** Do not greet, offer menus or wait. Work from the input alone, and sort every gap into one of three lists:
 
@@ -38,6 +38,7 @@ Read the standard and the language before step 1. Use a local checkout if you ha
 | The input has one plain reading, or you chose a name or a boundary | **Assumption** | Go on, and record it |
 | The input never mentions it, but it could add a rule: "is there a limit on bookings?" | **Open question** | Model what the input says, without the extra rule, and ask. It does not block |
 
+- **Who may issue a command is always needed.** If the input does not say, it is a missing fact, never an open question and never `anyone`. If it says who does the work, those are the roles; that nobody else may is an assumption. [`references/writing-the-model.md`](./references/writing-the-model.md) says how to write a command whose issuer is unknown.
 - **Start the `description` of a slice that is not ready with `NOT READY:`** and the missing fact, so that nobody builds it from the file alone. Do not add fields for the rule to come.
 - **A later slice waits too** only if the answer could change an event that it uses.
 - **If the input does not say where the missing rule applies,** do not guess a slice. List it as a story that cannot be modeled yet.
@@ -49,12 +50,12 @@ If you may not write files, return the files in your answer, and say that the va
 
 Read [`references/finding-the-model.md`](./references/finding-the-model.md) before step 1. It has the questions to ask and the traps.
 
-1. **Collect the facts.** List every rule, limit, state and outcome in the input, each with where it came from.
+1. **Collect the facts.** List every rule, limit, state, outcome and role in the input, and who may do what, each with where it came from.
 2. **Storm the events.** Put them on a timeline, in the business's own words. Walk it forward for the normal course, then again for what can go wrong, run late or be undone.
 3. **Draw the contexts.** Split where a word changes meaning or a different group owns the rules. Look at each context on its own; step 4 says which ones get a model.
-4. **Choose the path for each context** with the standard's table. Give the facts that decided it. For a complex context, also choose how its rules will be proved, from the standard's table under "Which to choose". Whether a failure is unacceptable is the owner's call: headless, give your reading. Record both in the architecture document, or put the text to record in your report if there is none. **A simple context stops here:** it has no event model.
+4. **Choose the path for each context** with the standard's table. Give the facts that decided it. For a complex context, also choose how its rules will be proved, from the standard's table under "Which to choose". If the input does not say whether the service itself moves or holds money, or could hurt someone if it fails, give your reading and ask. Record both in the architecture document, or put the text to record in your report if there is none. **A simple context stops here:** it has no event model.
 5. **Find the aggregates.** Group the events that share a rule which must hold at every moment. Keep each aggregate as small as its rules allow.
-6. **Add the edges and cut the slices,** using the standard's slice types. A slice that needs two commands is two slices.
+6. **Add the edges and cut the slices,** using the standard's slice types. For each command, find who may issue it, and whether that is for any instance or only their own. A slice that needs two commands is two slices.
 7. **Write the YAML.** Read [`references/writing-the-model.md`](./references/writing-the-model.md) first. Write the context file, then one file for each slice with its cases.
 8. **Validate,** and fix until it passes. Fix the model, not the message: when a case and a rule disagree, go back to the facts to see which is wrong. If the facts do not say, that is a missing fact.
 9. **Read it back.** For each fact from step 1, name the rule or case that holds it, or say why the model cannot hold it.
@@ -69,14 +70,15 @@ Read [`references/finding-the-model.md`](./references/finding-the-model.md) befo
   4. **Validation:** the command, its result, and the release or commit of the validator, or "unknown" if you cannot tell. Until the validator is released, also say that the reviewer's check is still to be done.
   5. **Facts:** a table of each fact from step 1 and the rule or case that holds it.
   6. **Assumptions** and **open questions.**
-  7. **Not in the model:** facts the language cannot express, such as who may issue a command, and which fields are personal data.
+  7. **Not in the model:** facts the language cannot express, such as who may see a view, and which fields are personal data.
 
 ## Done when
 
-- [ ] Every complex context has a model, and the validator exits 0 on it. If the validator could not be run, the report says so and the manual check in `writing-the-model.md` is done instead.
+- [ ] Every complex context has a model, and the validator exits 0 on it. The one exception is a `BLOCKED` run whose only findings are the issuers it asks for. If the validator could not be run, the report says so and the manual check in `writing-the-model.md` is done instead.
 - [ ] Every simple context has its decision and no model.
 - [ ] Every fact from step 1 is traced to a rule or case, or is listed as missing or as not in the model.
 - [ ] Every rule and number in the model comes from the input or a person. A plain reading, and a name that the language requires, is listed as an assumption.
+- [ ] Every permission in the model comes from the input or a person.
 - [ ] Each slice reads as one story.
 
 A `BLOCKED` run is finished when all of this holds for the part that is known, and every slice that waits is marked. Ready means that no fact is missing. Stories wait for the check of the model as well.
