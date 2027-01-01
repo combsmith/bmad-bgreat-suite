@@ -1,0 +1,64 @@
+# From the model to code and tests
+
+## Shape
+
+Two pure functions carry a state change:
+
+```text
+decide(state or none, command) -> events, or one named refusal
+apply(state or none, event)    -> new state
+```
+
+The state is every stored event of the instance, applied in order. The handler only loads, calls `decide`, and appends.
+
+`decide` follows the fixed order that the language gives under "How a command is decided". Keep that order: it settles which refusal the caller sees when several would fit. After the events are applied, check the aggregate's invariants. A broken one is a bug, so fail loudly; it is not a refusal.
+
+## Where each part lives
+
+| Model | Code | Lives in |
+|---|---|---|
+| Value type, entity | A type that cannot hold a bad value | Shared with the aggregate |
+| Event and its `changes` | A type, and a branch of `apply` | Shared with the aggregate |
+| Aggregate invariants, lifecycle, refusals | Checks that every command passes through | The aggregate |
+| A command's `requires` and `emits` | `decide` for that command | The slice |
+| `read_models` and `projections` | A pure function from row and event to a new row, or none | The slice |
+| `policies`, `translations` | A pure function that returns commands | The slice |
+| `queries` | A read of the projection | The slice of its read model |
+
+If a second slice needs a rule that lives in the first, move the rule to the aggregate. Do not import it or copy it.
+
+## Cases to tests
+
+| Slice type | Test |
+|---|---|
+| State change | Apply `given`, decide `when`, compare the events exactly, or the refusal by name. Compare `state` too when the case gives it |
+| State view | Project `given`, compare all rows |
+| Automation | Project `given`, pass the `when` event to the policy, compare all commands |
+| Translation | Pass `when`, compare all commands |
+
+- Name each test after its case, so that anyone can find one from the other.
+- Compare whole events with every field. A test that only checks the event's type lets a wrong value through.
+- Compare a refusal by its name. "It was refused" passes for the wrong reason.
+- Write the expected values by hand from the case. Do not compute them with the code under test.
+- A case you need but cannot find is a gap in the model. Add it there first.
+
+## Types that go wrong
+
+| Model type | Care |
+|---|---|
+| `decimal` | Exact. Never a binary float, in code, JSON or the database. In JSON write it as a string |
+| `int` | Has no size limit in the model. Choose a size that fits the declared limits, and refuse what does not fit |
+| `date` | A calendar day with no time zone. Do not store it as a moment |
+| `instant` | UTC, to the second |
+| `id` | Opaque. Give it its own type where the language makes that cheap |
+
+Notes where languages differ:
+
+- **Go:** the standard library has no decimal type. Use whole minor units in an integer, or the repo's decimal library. An enum is not closed, so handle the unknown value.
+- **TypeScript:** `number` is a float. Use `bigint` minor units or a decimal library. `Date` is a moment, not a calendar day. Types vanish at run time, so check input at the edge.
+- **Python:** use `decimal.Decimal`, built from a string. `datetime.date` and `datetime.datetime` are different types, but a `datetime` is also a `date`, so check for it.
+- **Rust:** the standard library has no decimal type. Enums are closed, so avoid a catch-all `_` arm: the compiler then finds each place that a new event needs.
+
+## Event envelope
+
+The model leaves out the fields around an event: its id, type, sequence number, timestamp, shape version and metadata. The CQRS rules list them. Add them in the handler or the store adapter, from ports for the clock and for new ids, so that the domain code stays pure.

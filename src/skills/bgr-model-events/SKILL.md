@@ -1,0 +1,81 @@
+---
+name: bgr-model-events
+description: 'Model a service as events before stories are written: find the events, draw bounded contexts and aggregates, choose the complex or simple path, cut slices, and write and validate the YAML event model. Use when the user says "model the events", "run event storming", "write the event model", "cut this into slices" or "is this context complex or simple", or when a design for a service that owns persistent state has no event model'
+---
+
+# Model Events
+
+Turn a description of a business process into an event model that a program can check. One slice of the model becomes one story.
+
+**Use it for** a service that owns persistent state. **Not for** command-line tools, desktop apps, workflows or scripts.
+
+## Sources
+
+The rules live in `combsmith/.github`. This skill says how to do the work; when the two differ, the source wins.
+
+| Short name | File |
+|---|---|
+| the standard | [`standards/event-driven-services.md`](https://github.com/combsmith/.github/blob/main/standards/event-driven-services.md) |
+| the language | [`standards/domain-model-language.md`](https://github.com/combsmith/.github/blob/main/standards/domain-model-language.md), with its schema and examples in `standards/domain-model/` |
+| CQRS rules | [`docs/agents/cqrs.md`](https://github.com/combsmith/.github/blob/main/docs/agents/cqrs.md) |
+
+Read the standard and the language before step 1. Use a local checkout if you have one. If a file is not on `main`, it may still be in review: see [combsmith/.github#1878](https://github.com/combsmith/.github/pull/1878) (standard) and [#1879](https://github.com/combsmith/.github/pull/1879) (language). If you cannot read them at all, stop and say so. Do not work from memory of them.
+
+## Inputs
+
+- **Needed:** a description of the process: a brief, PRD, issue, or a person who knows it.
+- **Helpful:** the architecture document, existing models under `_bmad-output/planning-artifacts/event-model/`, and existing code. Look for them first: most repos are not empty.
+
+## Two ways to run
+
+**Guided, with a person.** Take one step at a time, show what you have, and ask about what is missing. Ask for facts ("How many times can a loan be renewed?"), not for modeling decisions. Speak in `{communication_language}` if the module is configured.
+
+**Headless, with nobody to ask.** Do not greet, offer menus or wait. Work from the input alone, and sort every gap into one of three lists:
+
+| The gap | List | What to do |
+|---|---|---|
+| The input names the matter but not the number, limit or outcome, and the answer changes a rule: "a late fee is charged" | **Missing fact** | Never fill it in. Keep what is known, leave out the unknown part, and mark each slice it touches as not ready. The result is `BLOCKED` |
+| The input has one plain reading, or you chose a name or a boundary | **Assumption** | Go on, and record it |
+| The input never mentions it, but it could add a rule: "is there a limit on bookings?" | **Open question** | Model what the input says, without the extra rule, and ask. It does not block |
+
+Mark a slice as not ready in its `description` too, with the missing fact, so that nobody builds it from the file alone. A later slice that needs its event is also not ready.
+
+If you may not write files, return the files in your answer, and say that the validator has not run.
+
+## Steps
+
+Read [`references/finding-the-model.md`](./references/finding-the-model.md) before step 1. It has the questions to ask and the traps.
+
+1. **Collect the facts.** List every rule, limit, state and outcome in the input, each with where it came from.
+2. **Storm the events.** Put them on a timeline, in the business's own words. Walk it forward for the normal course, then again for what can go wrong, run late or be undone.
+3. **Draw the contexts.** Split where a word changes meaning or a different group owns the rules. Each context gets its own model.
+4. **Choose the path for each context** with the standard's table. Give the facts that decided it. For a complex context, also choose how its rules will be proved, from the standard's table under "Which to choose". Record both in the architecture document, or put the text to record in your report if there is none. **A simple context stops here:** it has no event model.
+5. **Find the aggregates.** Group the events that share a rule which must hold at every moment. Keep each aggregate as small as its rules allow.
+6. **Add the edges and cut the slices,** using the standard's slice types. A slice that needs two commands is two slices.
+7. **Write the YAML.** Read [`references/writing-the-model.md`](./references/writing-the-model.md) first. Write the context file, then one file for each slice with its cases.
+8. **Validate,** and fix until it passes. Fix the model, not the message: when a case and a rule disagree, go back to the facts to see which is wrong. If the facts do not say, that is a missing fact.
+9. **Read it back.** For each fact from step 1, name the rule or case that holds it, or say why the model cannot hold it.
+
+## Output
+
+- `_bmad-output/planning-artifacts/event-model/<context>/context.yaml` and `slices/<slice>.yaml`, for each complex context.
+- A report, in this order:
+  1. **Status:** `DONE`, or `BLOCKED` with each missing fact as a question and the slices it holds up.
+  2. **Path** for each context, and why, with the choice of how to prove its rules.
+  3. **Slices,** in build order, each with its type, a one-line story, and whether it is ready.
+  4. **Validation:** the command, its result, and the release or commit of the validator, or "unknown" if you cannot tell. Until the validator is released, also say that the reviewer's check is still to be done.
+  5. **Facts:** a table of each fact from step 1 and the rule or case that holds it.
+  6. **Assumptions** and **open questions.**
+  7. **Not in the model:** facts the language cannot express, such as who may issue a command, and which fields are personal data.
+
+## Done when
+
+- [ ] Every complex context has a model, and the validator exits 0 on it. If the validator could not be run, the report says so and the manual check in `writing-the-model.md` is done instead.
+- [ ] Every simple context has its decision and no model.
+- [ ] Every fact from step 1 is traced to a rule or case, or is listed as missing or as not in the model.
+- [ ] No rule or number is in the model that the input or a person did not give. Names that the language requires, such as an aggregate's own refusals, are listed as assumptions.
+- [ ] Each slice reads as one story.
+
+A `BLOCKED` run is finished when all of this holds for the part that is known, and every slice that waits is marked. Only ready slices become stories.
+
+Next: write one story for each slice, with its cases as the acceptance criteria. `bgr-build-slice` builds them.

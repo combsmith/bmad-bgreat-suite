@@ -1,0 +1,83 @@
+# Mutation testing tools
+
+Read only the part for your language. Checked against each tool's documentation on 2027-01-01. Tools change: run the tool's own help before you rely on an option, and pin the version in CI.
+
+**The same trap in all of them:** a tool's pass is not the standard's pass. Read the list of mutants, not the score.
+
+| Tool | Checked | What its own result hides |
+|---|---|---|
+| StrykerJS | docs | A timeout counts as detected, so a score of 100 can include timeouts. Runtime and compile errors are left out of the score |
+| mutmut | 3.10.0, run | `mutmut run` exits 0 when mutants survive |
+| Gremlins | 0.10.2, run | Timeouts and errors are left out of both percentages |
+| cargo-mutants | docs only | Little: missed mutants and timeouts each have their own exit code |
+
+**No finding is not a pass.** If the run tested no mutants, check the scope. A wrong path looks the same as a clean result.
+
+## TypeScript and JavaScript: StrykerJS
+
+```bash
+npm init stryker@latest                                    # installs, and writes stryker.config.mjs
+npx stryker run --mutate "src/domain/**/*.ts","!src/**/*.test.ts"
+npx stryker run --mutate src/domain/tab.ts:10-40            # lines of one file
+```
+
+- `--mutate` replaces the setting in the config file; it does not add to it.
+- The JSON report is off by default. Add `json` to `reporters`; it goes to `reports/mutation/mutation.json`. Fail the check on any status other than `Killed`, apart from recorded equivalents. `CompileError` mutants cannot run, so list them and leave them out.
+- `thresholds.break` makes a low score exit 1. Its default is `null`, which never fails. It does not catch timeouts.
+- `--incremental` reuses old results. It does not notice changes to dependencies, settings or other files. Use `--force` for the scheduled run.
+- Comment for an equivalent mutant: `// Stryker disable next-line <Mutator>: <reason>`. It turns off every mutant of that kind on the line, not just one.
+
+## Python: mutmut
+
+```toml
+[tool.mutmut]
+source_paths = ["src"]
+only_mutate = ["src/shop/domain/*"]
+```
+
+```bash
+pip install mutmut
+mutmut run                          # everything in scope
+mutmut run "shop.domain.tab*"       # only names that match
+mutmut results                      # everything that was not killed
+mutmut show <mutant>                # the change
+mutmut export-cicd-stats            # counts, to mutants/mutmut-cicd-stats.json
+```
+
+- The documentation describes `mutmut run --exit-code`. Version 3.10.0 does not have it. Without it, fail the check yourself: in the exported counts, `killed` plus recorded equivalents must equal `total`.
+- It has no option for a git diff. Turn the changed files into name patterns.
+- It writes to `mutants/`. Ignore that folder in git, and delete it for a clean run.
+- `# pragma: no mutate` turns off the whole line and takes no reason. Prefer a record.
+
+## Go: Gremlins
+
+```bash
+go install github.com/go-gremlins/gremlins/cmd/gremlins@v0.10.2
+gremlins unleash ./internal/tab/domain --output mutants.json
+gremlins unleash ./internal/tab/domain --diff origin/main \
+  --threshold-efficacy 100 --threshold-mutant-coverage 100 \
+  --fail-on timed-out,errored,flaky
+```
+
+- Exit codes: 10 for survivors, 11 for code that no test reaches, 12 for a status in `--fail-on`, 0 when there was nothing to test.
+- `--diff` needs the base branch's history. In CI, check out with `fetch-depth: 0`.
+- `--confirm-kills 1` runs each kill again and reports a flaky one.
+- By default only the tests in the mutant's own package run. Use `--cross-package` if the tests live elsewhere.
+- `--invert-loopctrl` and `--invert-bitwise` are off by default. Turn them on if the domain code has loops or bit operations.
+
+## Rust: cargo-mutants
+
+```bash
+cargo install --locked cargo-mutants
+cargo mutants -f 'src/domain/*.rs'
+git diff origin/main...HEAD > pr.diff && cargo mutants --in-diff pr.diff
+```
+
+- Exit codes: 0 all caught, 2 some missed, 3 some timed out, 4 the tests already fail without a mutant.
+- Results are in `mutants.out/`: `missed.txt`, `timeout.txt`, `caught.txt`, `unviable.txt`. An unviable mutant does not compile, so it cannot run.
+- `--in-diff` looks only at changed code. A change to tests alone runs nothing, so a weakened test is found only by the scheduled run.
+- `#[mutants::skip]` skips a whole function. Do not use it for one equivalent mutant.
+
+## Changed code only
+
+Every diff mode shares one gap: a pull request that **weakens a test** without touching domain code finds no mutants. When tests of domain logic change, run on the domain files they cover.

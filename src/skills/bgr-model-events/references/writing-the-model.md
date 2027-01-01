@@ -1,0 +1,71 @@
+# Writing and validating the model
+
+The language reference defines every field and operator. Keep it open, and copy the shape of its examples rather than guessing. This page holds only the working order, the usual mistakes and how to check.
+
+## Order of writing
+
+1. Enums and value types, with their limits.
+2. Aggregates: identity, state, invariants, lifecycle, refusals.
+3. Events and what each one changes.
+4. Commands: fields, preconditions with a rejection each, and the events they emit.
+5. Read models, queries, policies, external inputs and translations.
+6. Slice files, each with its cases.
+
+## Where a rule goes
+
+| The rule | Goes in |
+|---|---|
+| Says what a value can be at all, so that breaking it is bad input and not a refusal | The value type. It has no refused case: the validator rejects such case data |
+| Must be true after every event | An aggregate invariant, **and** a precondition on each command that could break it |
+| Decides whether one command is allowed, and the caller should hear why | That command's preconditions, with its own rejection |
+| Says what can follow what | The lifecycle |
+| Picks between two next states | A guard on each transition |
+
+**Order matters.** Preconditions run in the order written, and all of them run before the lifecycle is checked. So a limit can hide the real reason: "too many revisions" for a job that is already closed. Where that matters, make the precondition hold outside its state, with `implies: [<in that state>, <the rule>]`. The lifecycle then gives its own refusal.
+
+**State that is not there yet,** such as a price before the quote, is an optional field, read with `or_else` or `unwrap`. Choose the fallback so that it can never make a wrong command pass.
+
+**A date or an instant?** Use `date` when the business counts in days, `instant` when the hour matters. A limit in hours needs an instant.
+
+## Cases
+
+- Write the cases from the facts, not from the rules you just wrote. Otherwise they repeat your mistakes.
+- For each limit, write the last value that is allowed and the first that is not.
+- Cover the gaps the validator leaves. The language's section "What is not checked" lists them. Add a case for each conditional `emits`, each branch of an `if` or `match`, and, for each command, the aggregate's own refusals it can give.
+- Use invented ids and values.
+
+## Usual mistakes
+
+- **A prose rule.** A rule is an operator tree. Text belongs in `description`, where it changes nothing.
+- **A rule only in a description.** If it matters, it is a rule and a case. If the language cannot say it, report it.
+- **A clock.** There is no "now". Pass the date in.
+- **An unquoted decimal or date.** Both are quoted strings; only whole numbers are plain.
+- **A status field on an event** that repeats the state the lifecycle already gives.
+- **Fields nobody asked for.** Each needs a source, so each adds work.
+
+## Validate
+
+The validator is `scripts/validate-domain-model.py` in `combsmith/.github`. Do not copy it or the schema into the product repo.
+
+Once a `standards/vX.Y.Z` release contains it, use that release. Until then use a checkout of `main`, or of the pull request's branch if it has not merged, and name the commit in your report.
+
+It needs Python 3.10 or later (check `python3 --version`), and it reads a model only from inside the working directory. So run it **from the product repo**, with a relative path to the model:
+
+```bash
+STD=/path/to/checkout/of/.github
+VENV=$(mktemp -d)
+python3 -m venv "$VENV"
+"$VENV/bin/pip" install --require-hashes --only-binary :all: -r "$STD/scripts/domain-model-requirements.txt"
+"$VENV/bin/python" "$STD/scripts/validate-domain-model.py" _bmad-output/planning-artifacts/event-model/<context>
+rm -rf "$VENV"                # when you are done
+```
+
+Exit code 0 means valid. 1 lists the problems. 2 or 70 means it gave no verdict, which is never a pass. It checks in layers, so fixing one layer can reveal problems in the next: run it again until it exits 0.
+
+## While the validator is not released
+
+The standard asks a **reviewer** to check the model by hand and record it on the model's pull request. Running the validator from a branch helps the reviewer but does not replace the check, and you cannot be the reviewer of your own model. Prepare it:
+
+1. Work through the four points that the standard lists for the interim check.
+2. Put the result of each in the pull request, with the validator's output if you ran it.
+3. Say that the reviewer's check is still to be done. Stories wait for it.
