@@ -56,11 +56,12 @@ By key, in this order:
 1. Check that the issuer is permitted. A key answered before that tells a stranger what happened.
 2. Load the stream, then look for the key. The other way round misses a repeat that commits in between, and refuses a command that succeeded.
 3. Decide, then store the key, the issuer, the content and the result with the events, in a table where the key is unique. A key kept only in the events' `metadata` is missed when it comes back for another stream. Store it for an accepted command that emits nothing too: a late repeat of that one can act as well.
-4. If the insert breaks the key's constraint, a copy got there first: roll back and answer from its record. The lookup in step 2 cannot prevent this.
+4. If the insert breaks the key's constraint, a copy got there first: roll back and read its record. The lookup in step 2 cannot prevent this.
+5. On both paths (the lookup in step 2 and the conflict in step 4), compare the stored issuer and content with this command. Only a match gets the stored result. A different content or issuer under the same key is refused, and nothing is run or stored.
 
 **Tests for every way:** the standard's, under "Tests for repeats". For the late repeat, accept the command, store the events of each later command that the model allows after it, one history for each, and send the first command again. No event is added. By key returns the first result; by nature is accepted; by refusal gives a named refusal, which need not be the declared one once the state has moved on. Use the events of commands that are not built yet as well. If the store records ids, send two copies at once under different ids too: the same id can hide a missing conflict check.
 
-**By key, also:** a create command sent twice at once; the same key for another stream; a repeat that commits between the two reads of step 2.
+**By key, also:** the same key with different content, and the same key from another permitted issuer, each refused on the lookup path and on the conflict path; a create command sent twice at once; the same key for another stream; a repeat that commits between the two reads of step 2.
 
 ## Publish
 
