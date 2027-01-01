@@ -7,7 +7,7 @@ The language reference defines every field and operator. Keep it open, and copy 
 1. Roles, enums and value types, with their limits.
 2. Aggregates: identity, state, invariants, refusals, and a lifecycle if there are real states.
 3. Events and what each one changes.
-4. Commands: who may issue them, fields, preconditions with a rejection each, and the events they emit.
+4. Commands: who may issue them, how they handle a repeat, fields, preconditions with a rejection each, and the events they emit.
 5. Read models, queries, policies, external inputs and translations.
 6. Slice files, each with its cases.
 
@@ -21,6 +21,7 @@ The language reference defines every field and operator. Keep it open, and copy 
 | Says which roles may do something at all | The command's `issued_by` |
 | Says which instances one of those roles may do it to | A precondition on `issuer.id`, limited to that role |
 | Says what can follow what | The lifecycle |
+| Says what happens when the command is sent twice | The command's `repeat` |
 | Picks between two next states | A guard on each transition |
 
 **Order matters.** Preconditions run in the order written, and all of them run before the lifecycle is checked. So a limit can hide the real reason: "too many revisions" for a job that is already closed. Where that matters, make the precondition hold outside its state, with `implies: [<in that state>, <the rule>]`. The lifecycle then gives its own refusal. Do not do this to a rule that the event is built from, such as "the reservation exists": the event is built before the lifecycle is checked, and would be built from nothing. Add a case for the two together: the thing is missing and the state is wrong.
@@ -36,10 +37,12 @@ The language reference defines every field and operator. Keep it open, and copy 
 - Write the cases from the facts, not from the rules you just wrote. Otherwise they repeat your mistakes.
 - For each limit that a command or aggregate refuses, write the last value that is allowed and the first that is not. A limit in a value type has no refused case: write only the allowed edge, and leave the refusal to the type.
 - Cover the gaps the validator leaves. The language's section "What is not checked" lists them. Add a case for each conditional `emits`, each branch of an `if` or `match`, and, for each command, the aggregate's own refusals it can give. Give each role that a command permits a case in which it issues the command and is accepted. Where an automation reads a row, add a case without the row.
+- Add no case only to show a repeat. The validator derives it from your accepted cases, so it sees only what they show. Passing does not replace the check under "Sent twice".
 - Use invented ids and values.
 
 ## Usual mistakes
 
+- **An `emits` condition that hides a refusal.** For "opening an open door changes nothing", write `when` as "not open already", not as "closed". Otherwise a door that is out of use accepts the command in silence.
 - **A prose rule.** A rule is an operator tree. Text belongs in `description`, where it changes nothing.
 - **A rule only in a description.** If it matters, it is a rule and a case. If the language cannot say it, report it.
 - **A clock.** There is no "now". Pass the date in.

@@ -19,7 +19,7 @@ The rules live in `combsmith/.github`. This skill says how to do the work; when 
 | CQRS rules | [`docs/agents/cqrs.md`](https://github.com/combsmith/.github/blob/main/docs/agents/cqrs.md) |
 | the language | [`standards/domain-model-language.md`](https://github.com/combsmith/.github/blob/main/standards/domain-model-language.md): what each part of the model means |
 
-Read the first two before step 1, and the language's sections on how a command is decided, who may issue it, and the parts that your slice type uses. Use a local checkout if you have one. If a file is not on `main`, it may still be in review: see [combsmith/.github#1878](https://github.com/combsmith/.github/pull/1878) (standard) and [#1879](https://github.com/combsmith/.github/pull/1879) (language). If you cannot read them at all, stop and say so. Do not work from memory of them.
+Read the first two before step 1, and the language's sections on how a command is decided, who may issue it, what happens when it is sent twice, and the parts that your slice type uses. Use a local checkout if you have one. If a file is not on `main`, it may still be in review: see [combsmith/.github#1878](https://github.com/combsmith/.github/pull/1878) (standard) and [#1879](https://github.com/combsmith/.github/pull/1879) (language). If you cannot read them at all, stop and say so. Do not work from memory of them.
 
 ## Inputs
 
@@ -56,7 +56,7 @@ What each slice type needs:
 
 | Type | Domain code | Around it |
 |---|---|---|
-| State change | Decide, starting with who may issue the command, and apply its events | Handler, append with a conflict check |
+| State change | Decide, starting with who may issue the command, and apply its events | Handler, append with a conflict check, and the command's `repeat` |
 | State view | The projection | Projector, query, rebuild |
 | Automation | The policy: event and row in, command or nothing out | Processor that issues as an automation and does not run in a rebuild |
 | Translation | External input in, command out | Input adapter that checks the input and drops repeats |
@@ -75,7 +75,7 @@ What each slice type needs:
 ## Done when
 
 - [ ] Every case in the slice file has a passing test with the same name.
-- [ ] Each test was seen to fail before the code existed. For a database right or constraint, take it away on purpose to see that.
+- [ ] Each test was seen to fail before the code existed. For a database right or constraint, or the rule that stops a repeat, take it away on purpose to see that.
 - [ ] Every test that `store-and-consumers.md` asks for, for the parts this slice has, passes against the real kind of store. For a broker that is not chosen yet, a publisher that records is enough, and the report says so.
 - [ ] The import check in step 6 finds nothing.
 - [ ] The repo's full checks pass.

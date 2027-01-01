@@ -32,6 +32,7 @@ Finding out who the issuer is belongs to an adapter at the entry point. It turns
 | Aggregate invariants, lifecycle, refusals | Checks that every command passes through | The aggregate |
 | Roles | The issuer type | Shared by the context |
 | A command's `issued_by`, `requires` and `emits` | `decide` for that command | The slice |
+| A command's `repeat` | `by: key`: the handler and the store. Otherwise nothing extra: `decide` already refuses the repeat or returns no event | The slice |
 | `read_models` and `projections` | A pure function from row and event to a new row, or none | The slice |
 | `policies`, `translations` | A pure function that returns commands | The slice |
 | `queries` | A read of the projection | The slice of its read model |
@@ -54,6 +55,7 @@ If a second slice needs a rule that lives in the first, move the rule to the agg
 - Name each test after its case, so that anyone can find one from the other.
 - Compare whole events with every field. A test that only checks the event's type lets a wrong value through.
 - Compare a refusal by its name. "It was refused" passes for the wrong reason.
+- The model has no case for a repeat. Write those tests yourself: see "Repeated commands" in [`store-and-consumers.md`](./store-and-consumers.md).
 - Write the expected values by hand from the case. Do not compute them with the code under test.
 - A case for a role may leave out the id, because no rule reads it. Use any invented one.
 - A case you need but cannot find is a gap in the model. If the rules settle the outcome, write the test and report the missing case. If they do not, it is a question: see `BLOCKED`.

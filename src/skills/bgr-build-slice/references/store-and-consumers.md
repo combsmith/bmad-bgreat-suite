@@ -11,6 +11,8 @@ How to meet the standard's rules under "What is written first", "Idempotency" an
 | Clock, id source | Give the time and new ids to the handler |
 | Others | One for each outside service, named for what the domain needs, not for the product |
 
+The standard's section on the store says what the event store adapter may be: a thin one over Postgres, with no separate event store server. Python may use the `eventsourcing` library. Any other library needs a decision record first; without one, write the thin adapter.
+
 Each port has an in-process adapter for tests. Run the **same** set of tests against the in-process and the real adapter, or the stand-in will drift from the truth. Only tests of transactions and database rights need the real one alone.
 
 Test against a real Postgres: a container, or a package that brings the server with it if the machine has no container runtime. If you can have neither, say which tests did not run.
@@ -45,16 +47,20 @@ Decide again on every try: the answer may now be a refusal. Never retry a refusa
 
 ## Repeated commands
 
-A caller that hears nothing will send the command again, and the lifecycle does not always catch it: adding the same item twice is often allowed. The standard's section on idempotency lists the ways to handle a repeat, what each must do, and the tests. If nobody has said which way this command uses, take "by key" and list it as an assumption.
+The command's `repeat` in the model says which of the standard's ways it uses. Build that one; do not choose another.
+
+**By nature or by refusal** needs no record of the command id. If the repo's store keeps one for every command, leave it, but let `decide` answer a repeat. It does so from the stored events, and of two copies at once the loser of the append decides again. This holds only if no later command can make the repeat act again. Check that against the model's other commands, built or not. If one can, the model is wrong: stop and report `BLOCKED`.
 
 By key, in this order:
 
 1. Check that the issuer is permitted. A key answered before that tells a stranger what happened.
 2. Load the stream, then look for the key. The other way round misses a repeat that commits in between, and refuses a command that succeeded.
-3. Decide, then store the key, the issuer, the content and the result with the events, in a table where the key is unique. A key kept only in the events' `metadata` is missed when it comes back for another stream.
+3. Decide, then store the key, the issuer, the content and the result with the events, in a table where the key is unique. A key kept only in the events' `metadata` is missed when it comes back for another stream. Store it for an accepted command that emits nothing too: a late repeat of that one can act as well.
 4. If the insert breaks the key's constraint, a copy got there first: roll back and answer from its record. The lookup in step 2 cannot prevent this.
 
-**Tests:** besides the standard's, a create command sent twice at once; the same key for another stream; a repeat that commits between the two reads of step 2.
+**Tests for every way:** the standard's, under "Tests for repeats". For the late repeat, accept the command, store the events of each later command that the model allows after it, one history for each, and send the first command again. No event is added. By key returns the first result; by nature is accepted; by refusal gives a named refusal, which need not be the declared one once the state has moved on. Use the events of commands that are not built yet as well. If the store records ids, send two copies at once under different ids too: the same id can hide a missing conflict check.
+
+**By key, also:** a create command sent twice at once; the same key for another stream; a repeat that commits between the two reads of step 2.
 
 ## Publish
 
@@ -88,7 +94,7 @@ A published event is a contract. Map the stored event to the published shape in 
 Every consumer will see repeats.
 
 - Record what was handled **in the same transaction** as its effect. Key it as the CQRS rules say.
-- A processor's effect is a command, and the command's handler owns that transaction. There the command id, derived from the event as the standard says, is the record that stops a second effect. The processor's own list of handled events is only a bookmark, written after.
+- A processor's effect is a command, and the command's handler owns that transaction. There the command's `repeat` stops a second effect: by key, the record of the command id, derived from the event as the standard says; otherwise the rules. A refusal that only says it was already done counts as handled. The processor's own list of handled events is only a bookmark, written after.
 - A new processor acts on every old event the first time it runs. Decide whether you want that, as for a newly published type.
 - Keep the record when a projection deletes its row. Otherwise a late repeat of an old event brings the row back.
 - Inside the context, if an event arrives ahead of an earlier one of its stream, stop or wait. Do not skip it and do not apply it. A consumer in another context cannot do this: it sees only published types, so gaps are normal. If it needs to notice a loss, number the published events on their own.

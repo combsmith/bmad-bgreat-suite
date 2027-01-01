@@ -17,7 +17,7 @@ Then look for what people forget to say:
 |---|---|
 | What if it never happens? | Deadlines, expiry, reminders |
 | Who can change their mind, and until when? | Cancelling, correcting, reopening |
-| What if it happens twice? | Repeated requests and duplicates. If outside input has no unique reference, a repeat looks like a second real one: ask for a reference |
+| What if it happens twice? | Duplicates, and commands sent again: see "Sent twice" below. If outside input has no unique reference, a repeat looks like a second real one: ask for a reference |
 | What is refused, and what is it called? | Rejections |
 | What comes from outside? | External inputs and other contexts |
 | What is the last thing that can happen? | Final states |
@@ -65,6 +65,16 @@ Find out for each command. People often leave it out because it seems obvious to
 | Is it really open to everyone, strangers included? | The only reason to write `anyone` |
 
 A role is the capacity someone acts in, not a job title or an account. How a person signs in does not belong in the model. If a rule needs more about the issuer than role and identity, such as their branch or rank, the language cannot say it: report it.
+
+## Sent twice
+
+Callers retry, and a retry can arrive late. The standard's table under "Repeated commands" gives the three ways to handle it. Choose for each command, once all commands of the aggregate are known:
+
+1. Suppose the command was accepted. Go through every other command that could follow, by anyone, and the same command with other values. Could the state come to a point where the first copy, arriving now, would store an event? Look for what undoes, replaces, reopens or removes: a second "move to", a "reinstate", a "withdraw" that lets the same id be used again.
+2. If it could, or you are not sure: `by: key`. That the repeat is harmless straight away proves nothing.
+3. If it never could, the rules already give the answer. They refuse the repeat: `by: refusal`, with the rejection they give. They accept it and emit nothing: `by: nature`.
+
+Do not add a rule to the business only to make a repeat safe. Use `by: key`.
 
 ## Edges and slices
 
