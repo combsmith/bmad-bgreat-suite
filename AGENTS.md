@@ -6,15 +6,18 @@
 ## Project Overview
 
 The BHappy Ops Suite is a BMAD Method extension module providing three
-specialized AI agents (Morgan/SRE, Riley/DevOps, Sam/Security) and eight
-guided workflows for production readiness planning. The codebase is
+specialized AI agents (Morgan/SRE, Riley/DevOps, Sam/Security) and ten
+guided workflows for production readiness planning. It also provides skills
+for event-driven engineering: modeling events, building slices and proving
+rules. The codebase is
 content-only: markdown workflow definitions, YAML configuration, and
 output templates.
 
 - **Type:** BMAD Method extension module (content-only: markdown + YAML)
 - **Agents:** Morgan (SRE), Riley (DevOps), Sam (Security)
-- **Workflows:** 8 guided workflows for production readiness planning
-- **Output:** Planning artifacts saved to `{bgr_artifacts}/` directory
+- **Workflows:** 10 guided workflows for production readiness planning
+- **Event-driven skills:** `bgr-model-events`, `bgr-build-slice` and `bgr-prove-rules` carry out the org standard for event-driven services. They link to its rules and do not restate them.
+- **Output:** Planning artifacts saved to `{bgr_artifacts}/` directory. The event-driven skills write to the paths the org standard names.
 
 ### Key Files
 
@@ -39,6 +42,7 @@ src/
 │   └── {name}/
 │       ├── SKILL.md
 │       ├── bmad-skill-manifest.yaml
+│       ├── references/   # Optional detail, read only when needed
 │       └── templates/    # Optional output templates
 ├── templates/        # Shared templates (production readiness checklist)
 ├── module.yaml       # Module configuration

@@ -6,7 +6,7 @@
 
 Additional agents to extend the [BMad Method](https://github.com/bmad-code-org/BMAD-METHOD) ecosystem.
 
-Three specialized agents — **Morgan** (SRE Lead), **Riley** (DevOps Lead), and **Sam** (Security Lead) — with ten guided workflows, a cross-agent operations review, and multi-agent party mode that produce production-readiness artifacts alongside your architecture planning.
+Three specialized agents — **Morgan** (SRE Lead), **Riley** (DevOps Lead), and **Sam** (Security Lead) — with ten guided workflows, a cross-agent operations review, and multi-agent party mode that produce production-readiness artifacts alongside your architecture planning. Three more skills cover event-driven engineering: modeling events, building slices and proving the rules.
 
 ## What's Included
 
@@ -34,6 +34,16 @@ Three specialized agents — **Morgan** (SRE Lead), **Riley** (DevOps Lead), and
 | Create Security Plan | `CS` | Sam | Threat model, security controls, auth strategy, compliance mapping |
 | Operations Review | `OR` | Any agent | Cross-agent consistency review, coverage gaps, staleness checks |
 | Operations Party Mode | `PM` | Morgan + Riley + Sam | Multi-agent collaborative review, cross-domain conflict analysis, consensus recommendations |
+
+### Event-driven engineering
+
+| Skill | Menu Code | For | Output |
+|-------|-----------|-----|--------|
+| Model Events | `ME` | Architects, analysts | Bounded contexts, aggregates, slices and a validated YAML event model |
+| Build a Slice | `BS` | Developers | One slice of the model, tests first, with its event store, outbox and consumers |
+| Prove the Rules | `PR` | Developers, QA | Mutation testing of domain logic, with every survivor settled |
+
+They carry out the [CombSmith standard for event-driven services](https://github.com/combsmith/.github/blob/main/standards/event-driven-services.md). Use them in that order: `ME`, then stories, then `BS` and `PR` for each slice. Each works with a person or headless, when an agent reads the skill by path.
 
 ### Recommended Workflow Order
 
@@ -141,6 +151,9 @@ Invoke any workflow by menu code:
 - `CS` — Create Security Plan
 - `OR` — Operations Review
 - `PM` — Operations Party Mode
+- `ME` — Model Events
+- `BS` — Build a Slice
+- `PR` — Prove the Rules
 
 ### Cross-module collaboration
 
@@ -170,6 +183,9 @@ src/
   skills/
     bgr-ops-review/        # Cross-agent artifact consistency review
     bgr-party-mode/        # Multi-agent collaborative review session
+    bgr-model-events/      # Event model for a service
+    bgr-build-slice/       # One slice, tests first
+    bgr-prove-rules/       # Mutation testing of domain logic
 ```
 
 Each workflow follows BMAD's micro-file architecture: a `workflow.md` orchestrator, sequential `steps/` for guided discovery, and `templates/` for output documents.

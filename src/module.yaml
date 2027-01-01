@@ -1,8 +1,8 @@
 code: bgr
 name: "BHappy Ops Suite"
 header: "BHappy Ops Suite — SRE, DevOps & Security for Production Readiness"
-subheader: "Configure reliability engineering, observability, infrastructure, security, and CI/CD workflows.\nAdds three specialized agents (Morgan the SRE Lead, Riley the DevOps Lead, Sam the Security Lead), ten guided workflows, and cross-agent operations review and party mode skills."
-description: "SRE, DevOps, and Security agents with workflows for observability, incident response, disaster recovery, resilience testing, chaos engineering game days, infrastructure, capacity planning, cost optimization, CI/CD pipeline design, security planning, cross-agent operations review, and multi-agent party mode"
+subheader: "Configure reliability engineering, observability, infrastructure, security, and CI/CD workflows.\nAdds three specialized agents (Morgan the SRE Lead, Riley the DevOps Lead, Sam the Security Lead), ten guided workflows, cross-agent operations review and party mode skills, and three skills for event-driven engineering."
+description: "SRE, DevOps, and Security agents with workflows for observability, incident response, disaster recovery, resilience testing, chaos engineering game days, infrastructure, capacity planning, cost optimization, CI/CD pipeline design, security planning, cross-agent operations review, and multi-agent party mode. Also skills for event-driven engineering: event modeling, building slices, and mutation testing"
 module_version: 0.1.0
 default_selected: false
 recommendedModules: [bmm]
