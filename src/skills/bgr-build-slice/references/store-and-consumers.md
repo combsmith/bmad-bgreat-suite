@@ -88,6 +88,8 @@ A published event is a contract. Map the stored event to the published shape in 
 Every consumer will see repeats.
 
 - Record what was handled **in the same transaction** as its effect. Key it as the CQRS rules say.
+- A processor's effect is a command, and the command's handler owns that transaction. There the command id, derived from the event as the standard says, is the record that stops a second effect. The processor's own list of handled events is only a bookmark, written after.
+- A new processor acts on every old event the first time it runs. Decide whether you want that, as for a newly published type.
 - Keep the record when a projection deletes its row. Otherwise a late repeat of an old event brings the row back.
 - Inside the context, if an event arrives ahead of an earlier one of its stream, stop or wait. Do not skip it and do not apply it. A consumer in another context cannot do this: it sees only published types, so gaps are normal. If it needs to notice a loss, number the published events on their own.
 - A projector that reads the event table must find late commits too. Ask what it has not handled yet, as the relay does, not what comes after the last position.

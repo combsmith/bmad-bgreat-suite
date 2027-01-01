@@ -38,6 +38,8 @@ Finding out who the issuer is belongs to an adapter at the entry point. It turns
 
 Follow the repo's layout. If it has none, use one folder for each context, with a folder for each slice, one for shared code and one for adapters. The mapping from a stored to a published event belongs to the slice that emits it.
 
+A processor issues its command through a port of its own. Join it to the other slice's handler outside both, and put the tests that run the two together there.
+
 If a second slice needs a rule that lives in the first, move the rule to the aggregate. Do not import it or copy it.
 
 ## Cases to tests
@@ -46,7 +48,7 @@ If a second slice needs a rule that lives in the first, move the rule to the agg
 |---|---|
 | State change | Apply `given`, decide `when` as the `issuer`, compare the events exactly, or the refusal by name. Compare `state` too when the case gives it |
 | State view | Project `given`, compare all rows |
-| Automation | Project `given`, pass the `when` event to the policy, compare all commands |
+| Automation | Project `given` if the policy reads a row, pass the `when` event to the policy, compare all commands |
 | Translation | Pass `when`, compare all commands |
 
 - Name each test after its case, so that anyone can find one from the other.

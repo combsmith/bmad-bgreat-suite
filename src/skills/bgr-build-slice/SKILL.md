@@ -75,7 +75,7 @@ What each slice type needs:
 ## Done when
 
 - [ ] Every case in the slice file has a passing test with the same name.
-- [ ] Each test was seen to fail before the code existed.
+- [ ] Each test was seen to fail before the code existed. For a database right or constraint, take it away on purpose to see that.
 - [ ] Every test that `store-and-consumers.md` asks for, for the parts this slice has, passes against the real kind of store. For a broker that is not chosen yet, a publisher that records is enough, and the report says so.
 - [ ] The import check in step 6 finds nothing.
 - [ ] The repo's full checks pass.
