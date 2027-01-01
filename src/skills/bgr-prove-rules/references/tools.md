@@ -32,7 +32,7 @@ npx stryker run --mutate src/domain/tab.ts:10-40            # lines of one file
     reports/mutation/mutation.json
   ```
 
-  An `Ignored` mutant fails this check on purpose: a `// Stryker disable` comment or a mutator excluded in the settings can hide a survivor. List the ignored mutants and compare them with the reviewed record. List each `CompileError` mutant too.
+  An `Ignored` mutant fails this check on purpose: a `// Stryker disable` comment or a mutator excluded in the settings can hide a survivor. List the ignored mutants and compare them with the reviewed record. List each `CompileError` mutant too. Once a reviewer has accepted an ignored mutant as equivalent (or a timeout as non-ending), exclude exactly those mutants, matched by file, location and mutator, from the check, and fail on any other.
 
 - `thresholds.break` makes a low score exit 1. Its default is `null`, which never fails. It does not catch timeouts.
 - `--incremental` reuses old results. It does not notice changes to dependencies, settings or other files. Use `--force` for the scheduled run.

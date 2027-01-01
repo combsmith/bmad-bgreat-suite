@@ -45,9 +45,9 @@ Decide again on every try: the answer may now be a refusal. Never retry a refusa
 
 ## Repeated commands
 
-A caller that hears nothing will send the command again. Pick one of the strategies in the CQRS rules, and do not count on the lifecycle to catch it: adding the same item twice is often allowed. With a key from the caller, store the key with the events in the same transaction, for example in their `metadata`. The same key with different content is a mistake by the caller: refuse it, do not answer as if it had worked. The issuer counts as content. Check that the issuer is permitted before you look for the key, or the answer tells a stranger what happened.
+A caller that hears nothing will send the command again. Pick one of the strategies in the CQRS rules, and do not count on the lifecycle to catch it: adding the same item twice is often allowed. With a key from the caller, claim the key in the same transaction that appends the events, with a unique constraint on the key (for example a table of keys, or a unique index on the key in `metadata`), so that two requests with the same key cannot both pass. Do not look the key up first and append afterwards: a second request can check before the first commits. On a violation, roll back and answer from the stored record. This holds for a create command too, where each request would otherwise get a new id and write its own stream. The same key with different content is a mistake by the caller: refuse it, do not answer as if it had worked. The issuer counts as content. Check that the issuer is permitted before you look for the key, or the answer tells a stranger what happened.
 
-**Test:** the same command twice stores its events once, and the second call gets an answer the caller can use; the same key with different content, or from another issuer, is refused.
+**Test:** the same command twice, and the same key sent at the same time (a create command too), stores its events once, and the second call gets an answer the caller can use; the same key with different content, or from another issuer, is refused.
 
 ## Publish
 

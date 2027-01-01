@@ -99,7 +99,7 @@ Use the standard to say whether it is needed, worth considering or not needed, a
 - [ ] Every stated rule has code and a test, or is reported as missing.
 - [ ] The last run was made after the last code change.
 - [ ] For each file: mutants = killed + recorded as equivalent + recorded as non-ending. Mutants that do not compile are left out of the total and listed. Nothing is hidden behind a percentage, and no timeout, crash or error is counted as killed.
-- [ ] Every function and limit in scope had a mutant, or was broken by hand.
+- [ ] Every function and limit in scope had at least one mutant that compiled, or was broken by hand.
 - [ ] Each recorded mutant has a reason, and the report says that a reviewer must accept it.
 - [ ] The pull request check was seen to fail when a rule's test was removed, and the report says whether CI is set up.
 - [ ] The formal verification decision is stated.
