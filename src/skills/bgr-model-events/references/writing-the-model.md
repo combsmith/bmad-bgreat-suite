@@ -41,6 +41,7 @@ The language reference defines every field and operator. Keep it open, and copy 
 - **A clock.** There is no "now". Pass the date in.
 - **An unquoted decimal or date.** Both are quoted strings; only whole numbers are plain.
 - **A status field on an event** that repeats the state the lifecycle already gives.
+- **An event without `changes`.** It is required. Write `changes: []` when the event only moves the lifecycle.
 - **Fields nobody asked for.** Each needs a source, so each adds work.
 
 ## Validate

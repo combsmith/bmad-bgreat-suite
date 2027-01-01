@@ -38,7 +38,10 @@ Read the standard and the language before step 1. Use a local checkout if you ha
 | The input has one plain reading, or you chose a name or a boundary | **Assumption** | Go on, and record it |
 | The input never mentions it, but it could add a rule: "is there a limit on bookings?" | **Open question** | Model what the input says, without the extra rule, and ask. It does not block |
 
-Mark a slice as not ready in its `description` too, with the missing fact, so that nobody builds it from the file alone. A later slice that needs its event is also not ready.
+- **Start the `description` of a slice that is not ready with `NOT READY:`** and the missing fact, so that nobody builds it from the file alone. Do not add fields for the rule to come.
+- **A later slice waits too** only if the answer could change an event that it uses.
+- **If the input does not say where the missing rule applies,** do not guess a slice. List it as a story that cannot be modeled yet.
+- **"The dog leaves on the last day" is the normal course, not a limit.** Model the event without a refusal, and ask about the other days as an open question.
 
 If you may not write files, return the files in your answer, and say that the validator has not run.
 
@@ -49,7 +52,7 @@ Read [`references/finding-the-model.md`](./references/finding-the-model.md) befo
 1. **Collect the facts.** List every rule, limit, state and outcome in the input, each with where it came from.
 2. **Storm the events.** Put them on a timeline, in the business's own words. Walk it forward for the normal course, then again for what can go wrong, run late or be undone.
 3. **Draw the contexts.** Split where a word changes meaning or a different group owns the rules. Each context gets its own model.
-4. **Choose the path for each context** with the standard's table. Give the facts that decided it. For a complex context, also choose how its rules will be proved, from the standard's table under "Which to choose". Record both in the architecture document, or put the text to record in your report if there is none. **A simple context stops here:** it has no event model.
+4. **Choose the path for each context** with the standard's table. Give the facts that decided it. For a complex context, also choose how its rules will be proved, from the standard's table under "Which to choose". Whether a failure is unacceptable is the owner's call: headless, give your reading. Record both in the architecture document, or put the text to record in your report if there is none. **A simple context stops here:** it has no event model.
 5. **Find the aggregates.** Group the events that share a rule which must hold at every moment. Keep each aggregate as small as its rules allow.
 6. **Add the edges and cut the slices,** using the standard's slice types. A slice that needs two commands is two slices.
 7. **Write the YAML.** Read [`references/writing-the-model.md`](./references/writing-the-model.md) first. Write the context file, then one file for each slice with its cases.
@@ -73,9 +76,9 @@ Read [`references/finding-the-model.md`](./references/finding-the-model.md) befo
 - [ ] Every complex context has a model, and the validator exits 0 on it. If the validator could not be run, the report says so and the manual check in `writing-the-model.md` is done instead.
 - [ ] Every simple context has its decision and no model.
 - [ ] Every fact from step 1 is traced to a rule or case, or is listed as missing or as not in the model.
-- [ ] No rule or number is in the model that the input or a person did not give. Names that the language requires, such as an aggregate's own refusals, are listed as assumptions.
+- [ ] Every rule and number in the model comes from the input or a person. A plain reading, and a name that the language requires, is listed as an assumption.
 - [ ] Each slice reads as one story.
 
-A `BLOCKED` run is finished when all of this holds for the part that is known, and every slice that waits is marked. Only ready slices become stories.
+A `BLOCKED` run is finished when all of this holds for the part that is known, and every slice that waits is marked. Ready means that no fact is missing. Stories wait for the check of the model as well.
 
 Next: write one story for each slice, with its cases as the acceptance criteria. `bgr-build-slice` builds them.

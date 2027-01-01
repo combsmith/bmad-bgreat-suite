@@ -56,7 +56,7 @@ Headless: take the first when the input says the rule must never be broken. If i
 - For each screen, report or decision: what does it need to show? That is the read model. Trace every field back to an event. A field with no event behind it is a missing event, or a missing field on one.
 - For each "when this happens, then do that": that is an automation. Say what it does when its condition is false.
 
-A slice is the right size when it can be built, shown and accepted on its own. Order slices so that each uses only events that an earlier one records. A view comes after the first event it shows, an automation after the command it issues.
+A slice is the right size when it can be built, shown and accepted on its own. Order slices so that each uses only events that an earlier one records, and an automation comes after the command it issues. A view may come as soon as its first event is there, and grow.
 
 **For each automation, ask what happens if it runs before its target exists,** or after the target has moved on. Its command is then refused. Say whether that is fine or needs a retry.
 

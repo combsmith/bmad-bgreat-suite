@@ -8,10 +8,12 @@ Read only the part for your language. Checked on 2027-01-01 against each tool's 
 |---|---|---|
 | StrykerJS | 10.3.0, run | A timeout counts as detected, so a run where every mutant timed out passes at 100. Runtime and compile errors are left out of the score |
 | mutmut | 3.10.0, run | `mutmut run` exits 0 when mutants survive. "Killed" includes crashes of pytest. Code outside functions is not changed at all |
-| Gremlins | 0.10.2, run | Timeouts and errors are left out of both percentages |
+| Gremlins | 0.10.2, run | Timeouts and errors are left out of both percentages. Constants, strings, plain assignments, `!x` and returned errors are not changed |
 | cargo-mutants | docs only | Little: missed mutants and timeouts each have their own exit code |
 
 **No finding is not a pass.** If the run tested no mutants, check the scope. A wrong path looks the same as a clean result.
+
+**Diff modes miss a weakened test.** A pull request that changes only tests finds no mutants and passes. Run everything if it is quick enough. If not, and the tests of domain logic changed, run on the domain files they cover.
 
 ## TypeScript and JavaScript: StrykerJS
 
@@ -70,14 +72,15 @@ An equivalent mutant fails this check. Rewrite the code so that it goes away, or
 
 ```bash
 go install github.com/go-gremlins/gremlins/cmd/gremlins@v0.10.2
-gremlins unleash ./internal/tab/domain --output mutants.json
-gremlins unleash ./internal/tab/domain --diff origin/main \
+gremlins unleash ./internal/tab/domain --output mutants.json \
   --threshold-efficacy 100 --threshold-mutant-coverage 100 \
   --fail-on timed-out,errored,flaky
 ```
 
-- Exit codes: 10 for survivors, 11 for code that no test reaches, 12 for a status in `--fail-on`, 0 when there was nothing to test.
-- `--diff` needs the base branch's history. In CI, check out with `fetch-depth: 0`.
+- Exit codes: 10 for survivors, 11 for code that no test reaches, 12 for a status in `--fail-on`, 19 when every mutant timed out or errored, 20 when `--diff` changed Go files outside the run, and 0 when there was nothing to test.
+- `--diff origin/main` limits the run to changed code. It needs the base branch's history. In CI, check out with `fetch-depth: 0`.
+- An `apply` function that only copies fields gets no mutants. Break it by hand.
+- Comment for an equivalent mutant, at the end of its line: `//nomutant:conditionals-boundary <reason>`. It is then reported as SKIPPED.
 - `--confirm-kills 1` runs each kill again and reports a flaky one.
 - By default only the tests in the mutant's own package run. Use `--cross-package` if the tests live elsewhere.
 - `--invert-loopctrl` and `--invert-bitwise` are off by default. Turn them on if the domain code has loops or bit operations.
@@ -94,7 +97,3 @@ git diff origin/main...HEAD > pr.diff && cargo mutants --in-diff pr.diff
 - Results are in `mutants.out/`: `missed.txt`, `timeout.txt`, `caught.txt`, `unviable.txt`. An unviable mutant does not compile, so it cannot run.
 - `--in-diff` looks only at changed code. A change to tests alone runs nothing, so a weakened test is found only by the scheduled run.
 - `#[mutants::skip]` skips a whole function. Do not use it for one equivalent mutant.
-
-## Changed code only
-
-Every diff mode shares one gap: a pull request that **weakens a test** without touching domain code finds no mutants. When tests of domain logic change, run on the domain files they cover.
