@@ -13,6 +13,8 @@ The state is every stored event of the instance, applied in order. The handler o
 
 `decide` follows the fixed order that the language gives under "How a command is decided". Keep that order: it settles which refusal the caller sees when several would fit. After the events are applied, check the aggregate's invariants. A broken one is a bug, so fail loudly; it is not a refusal.
 
+Stored events are facts. When `apply` replays them, do not run the command's preconditions again: a rule may have changed since. If `apply` cannot tell the next state, because the event is unknown or no transition fits, fail loudly.
+
 ## Where each part lives
 
 | Model | Code | Lives in |
@@ -24,6 +26,8 @@ The state is every stored event of the instance, applied in order. The handler o
 | `read_models` and `projections` | A pure function from row and event to a new row, or none | The slice |
 | `policies`, `translations` | A pure function that returns commands | The slice |
 | `queries` | A read of the projection | The slice of its read model |
+
+Follow the repo's layout. If it has none, use one folder for each context, with a folder for each slice, one for shared code and one for adapters. The mapping from a stored to a published event belongs to the slice that emits it.
 
 If a second slice needs a rule that lives in the first, move the rule to the aggregate. Do not import it or copy it.
 
@@ -52,7 +56,7 @@ If a second slice needs a rule that lives in the first, move the rule to the agg
 | `instant` | UTC, to the second |
 | `id` | Opaque. Give it its own type where the language makes that cheap |
 
-Notes where languages differ:
+Notes where languages differ. Read only yours:
 
 - **Go:** the standard library has no decimal type. Use whole minor units in an integer, or the repo's decimal library. An enum is not closed, so handle the unknown value.
 - **TypeScript:** `number` is a float. Use `bigint` minor units or a decimal library. `Date` is a moment, not a calendar day. Types vanish at run time, so check input at the edge.

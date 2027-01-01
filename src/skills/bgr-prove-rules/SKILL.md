@@ -20,25 +20,27 @@ Use a local checkout if you have one. If the file is not on `main`, it may still
 ## Inputs
 
 - **Needed:** the code, and a test suite that runs.
-- **Helpful:** the event model under `_bmad-output/planning-artifacts/event-model/<context>/`, which says what each rule should be; the architecture document; and the base branch, if only changed code is in scope.
+- **Needed:** a source for the rules. First the event model under `_bmad-output/planning-artifacts/event-model/<context>/`, then the architecture document, stories or README. Code alone shows what happens, not what should.
+- **Helpful:** the base branch, if only changed code is in scope.
 
 ## Two ways to run
 
 **Guided, with a person.** Agree on the scope first. Show each survivor as the rule it breaks, in plain words, not as a diff alone. Speak in `{communication_language}` if the module is configured.
 
-**Headless, with nobody to ask.** Do not greet, offer menus or wait. Write the tests that the model or the code's stated rules support. If a survivor shows that nobody has said what should happen, do not choose: leave it open and report `BLOCKED` with the question. You may propose that a mutant is equivalent, but you cannot accept it: a reviewer does.
+**Headless, with nobody to ask.** Do not greet, offer menus or wait. Write the tests that the stated rules support. You may also change domain code in two ways that keep its behaviour: remove what no rule needs, and rewrite a loop so that it must end. If nobody has said what should happen, or the code breaks a stated rule, do not choose and do not fix it here: leave it open and report it. You may propose that a mutant is equivalent, but you cannot accept it: a reviewer does.
 
-If you may not run commands, do steps 1 and 2 only, and say that no mutants were run.
+If you may not run commands, do steps 1 to 3 only, and say that no mutants were run.
 
 ## Steps
 
 1. **Choose the method** with the standard's table under "Which to choose", and check that the architecture document records it. Signs that formal verification is called for are listed below.
 2. **List the scope.** Name each file that holds domain logic as the standard defines it, and what you left out and why. If a rule sits in a handler or an adapter, it is in scope too; say so, and suggest moving it.
-3. **Check the baseline.** Run the full test suite three times. If a run fails, or the results differ, fix that first. A flaky test makes every result doubtful.
-4. **Run the tool on the scope.** Read [`references/tools.md`](./references/tools.md) for the commands, and for what each tool counts that the standard does not. The first time, run on all domain logic; later, on what changed.
-5. **Settle every mutant that was not killed,** using the table below.
-6. **Run again** from a clean state until nothing is open. Then change no more code.
-7. **Set up CI** if it is missing: changed domain logic in each pull request, and everything on a schedule. In this org, read `standards/ci-standards.md` in `combsmith/.github` before you edit a workflow. Show that the pull request check can fail: run it once with a test removed.
+3. **Match rules to code, both ways.** For each stated rule, name the code that holds it. Mutants cannot show a rule that nobody wrote: a limit that is missing leaves nothing to break. Then look for code that no rule asks for.
+4. **Check the baseline.** Run the full test suite three times. If a run fails, or the results differ, fix that first. A flaky test makes every result doubtful.
+5. **Run the tool on the scope.** Read [`references/tools.md`](./references/tools.md) for the commands, and for what each tool counts that the standard does not. The first time, run on all domain logic; later, on what changed.
+6. **Settle every mutant that was not killed,** using the table below.
+7. **Run again** from a clean state until nothing is open. Then change no more code.
+8. **Set up CI** if it is missing, as the standard asks: for each pull request, and on a schedule. If a run of everything takes only a few minutes, run everything in the pull request too; that also catches a weakened test. In this org, first read the sections on scheduled timing, action pinning, permissions and job naming in `standards/ci-standards.md` in `combsmith/.github`. Show that the pull request check can fail: run it once with a test removed.
 
 ## Settling a mutant
 
@@ -48,7 +50,7 @@ First say what the mutant means: "a tab could now go over its limit by one cent"
 |---|---|
 | The rule is known and no test checks it | Add a test for the rule, at the limit. If the model has no case for it, report that the model needs one |
 | A test runs the code but checks too little | Check the whole result: every field of the event, and the refusal by name |
-| The code does nothing that any rule needs | Delete the code |
+| The code does nothing that any rule needs | Delete the code. If that is safe only once an open question is answered, leave it and say so |
 | No one has said what should happen | Leave it open and ask |
 | No input can show a difference | Record it as equivalent, as below |
 | The tool reports a timeout, crash or error | It is not a kill. See below |
@@ -76,14 +78,15 @@ Mutation testing shows that tests notice a changed line. It cannot show that the
 - events that can come late, twice or out of order, where the result must still be the same;
 - rules where one failure is unacceptable, such as money or safety.
 
-Use the standard to say whether it is needed, worth considering or not needed, and name the property to check in one sentence, such as "no payment is taken twice". This skill does not do the verification, and no skill for it exists yet. If the standard requires it, report it as not done. Mutation testing goes ahead either way.
+Use the standard to say whether it is needed, worth considering or not needed, and name the property to check in one sentence, such as "no payment is taken twice". This skill does not do the verification, and no skill for it exists yet. Whether a failure is unacceptable is the owner's call: headless, give your reading and the question. If it is needed, report it as not done. Mutation testing goes ahead either way.
 
 ## Output
 
 - New or stronger tests, records of equivalent mutants, and the CI check if it was missing.
 - A report, in this order:
-  1. **Status:** `DONE`, or `BLOCKED` with the questions.
-  2. **Scope:** files in and out, and why.
+  1. **Status:** `DONE`, or `BLOCKED` when a mutant is open, a stated rule is missing or broken in the code, or a rule is unclear. Give the questions.
+     Then **ready for the first production event: yes or no.** It is no while the status is `BLOCKED`, a reviewer has not accepted an equivalent mutant, or a formal verification that is needed is not done.
+  2. **Scope:** files in and out, and why. **Rules:** each stated rule with its code and its test.
   3. **Runs:** tool and version, command, and counts for each outcome, before and after.
   4. **Rules that no test checked,** in plain words, and the test that now does.
   5. **Equivalent mutants proposed,** with reasons, for a reviewer to accept.
@@ -93,10 +96,11 @@ Use the standard to say whether it is needed, worth considering or not needed, a
 ## Done when
 
 - [ ] Every domain logic file is in scope, or is named with a reason.
+- [ ] Every stated rule has code and a test, or is reported as missing.
 - [ ] The last run was made after the last code change.
 - [ ] For each file: mutants = killed + recorded as equivalent. Nothing is hidden behind a percentage, and no timeout, crash or error is counted as killed.
 - [ ] Each equivalent mutant has a reason, and the report says that a reviewer must accept it.
 - [ ] The pull request check was seen to fail when a test was removed, or the report says that CI is not set up.
 - [ ] The formal verification decision is stated.
 
-If a mutant is still open, the status is `BLOCKED` and the context is not ready for its first production event.
+A `BLOCKED` run is finished when everything that can be settled is settled, and each open point has its question.

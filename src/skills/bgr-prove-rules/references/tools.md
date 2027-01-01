@@ -1,13 +1,13 @@
 # Mutation testing tools
 
-Read only the part for your language. Checked against each tool's documentation on 2027-01-01. Tools change: run the tool's own help before you rely on an option, and pin the version in CI.
+Read only the part for your language. Checked on 2027-01-01 against each tool's documentation, and by running it where the table says so. Tools change: run the tool's own help before you rely on an option, and pin the version in CI.
 
 **The same trap in all of them:** a tool's pass is not the standard's pass. Read the list of mutants, not the score.
 
 | Tool | Checked | What its own result hides |
 |---|---|---|
-| StrykerJS | docs | A timeout counts as detected, so a score of 100 can include timeouts. Runtime and compile errors are left out of the score |
-| mutmut | 3.10.0, run | `mutmut run` exits 0 when mutants survive |
+| StrykerJS | 10.3.0, run | A timeout counts as detected, so a run where every mutant timed out passes at 100. Runtime and compile errors are left out of the score |
+| mutmut | 3.10.0, run | `mutmut run` exits 0 when mutants survive. "Killed" includes crashes of pytest. Code outside functions is not changed at all |
 | Gremlins | 0.10.2, run | Timeouts and errors are left out of both percentages |
 | cargo-mutants | docs only | Little: missed mutants and timeouts each have their own exit code |
 
@@ -22,7 +22,14 @@ npx stryker run --mutate src/domain/tab.ts:10-40            # lines of one file
 ```
 
 - `--mutate` replaces the setting in the config file; it does not add to it.
-- The JSON report is off by default. Add `json` to `reporters`; it goes to `reports/mutation/mutation.json`. Fail the check on any status other than `Killed`, apart from recorded equivalents. `CompileError` mutants cannot run, so list them and leave them out.
+- The JSON report is off by default. Add `json` to `reporters`; it goes to `reports/mutation/mutation.json`. In CI, read that report:
+
+  ```bash
+  # fails if there are no mutants, or if one is neither killed, unable to compile, nor switched off with a reason
+  jq -e '[.files[].mutants[].status] | length > 0 and all(. == "Killed" or . == "CompileError" or . == "Ignored")' \
+    reports/mutation/mutation.json
+  ```
+
 - `thresholds.break` makes a low score exit 1. Its default is `null`, which never fails. It does not catch timeouts.
 - `--incremental` reuses old results. It does not notice changes to dependencies, settings or other files. Use `--force` for the scheduled run.
 - Comment for an equivalent mutant: `// Stryker disable next-line <Mutator>: <reason>`. It turns off every mutant of that kind on the line, not just one.
@@ -32,7 +39,7 @@ npx stryker run --mutate src/domain/tab.ts:10-40            # lines of one file
 ```toml
 [tool.mutmut]
 source_paths = ["src"]
-only_mutate = ["src/shop/domain/*"]
+only_mutate = ["src/shop/domain/*"]     # a whole folder, so that a new file is not missed
 ```
 
 ```bash
@@ -41,10 +48,20 @@ mutmut run                          # everything in scope
 mutmut run "shop.domain.tab*"       # only names that match
 mutmut results                      # everything that was not killed
 mutmut show <mutant>                # the change
-mutmut export-cicd-stats            # counts, to mutants/mutmut-cicd-stats.json
 ```
 
-- The documentation describes `mutmut run --exit-code`. Version 3.10.0 does not have it. Without it, fail the check yourself: in the exported counts, `killed` plus recorded equivalents must equal `total`.
+`mutmut run` cannot fail the check, and its counts hide crashes. Read each mutant's exit code instead: 1 means that a test failed.
+
+```bash
+rm -rf mutants && mutmut run
+find mutants -name '*.meta' -exec cat {} + |
+  jq -es '[.[].exit_code_by_key[]] | length > 0 and all(. == 1)'
+```
+
+An equivalent mutant fails this check. Rewrite the code so that it goes away, or compare the names that are not 1 with the recorded ones.
+
+- The documentation describes `mutmut run --exit-code`. Version 3.10.0 does not have it.
+- It changes code inside functions only. Break limits, other constants and default values of fields by hand, one at a time, and check that a test fails.
 - It has no option for a git diff. Turn the changed files into name patterns.
 - It writes to `mutants/`. Ignore that folder in git, and delete it for a clean run.
 - `# pragma: no mutate` turns off the whole line and takes no reason. Prefer a record.

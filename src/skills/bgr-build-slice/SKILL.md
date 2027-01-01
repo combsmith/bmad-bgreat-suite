@@ -32,7 +32,7 @@ Stop and report `BLOCKED` if one of these fails. Do not work around it.
 
 - [ ] The model is valid: the validator exits 0, or the pull request records the reviewer's check that the standard asks for until the validator is released.
 - [ ] The slice is ready: its `description` does not mark it as waiting for a fact.
-- [ ] Every event in the slice is either emitted by it or recorded by a slice that exists. The `given` events of a case need the aggregate's code for them, not their slices.
+- [ ] Every event the slice uses is declared in the model. The slices that emit the others need not be built yet: this slice needs only the shared code for those events.
 - [ ] If the slice stores an event about a person, the choice between an id and encryption is made.
 - [ ] The system of record can commit a state change and an outbox row together.
 
@@ -45,10 +45,10 @@ Stop and report `BLOCKED` if one of these fails. Do not work around it.
 ## Steps
 
 1. **Look, then plan.** Find what exists: the event store port, the aggregate, other slices, the test runner. Then list the files you will add in the slice's folder, the shared files you will touch and why, and the test for each case. Build shared parts only as far as this slice needs them.
-2. **Write the case tests.** One test for each case, with the case's name. Read [`references/model-to-code.md`](./references/model-to-code.md) for how each part of the model maps to code and tests. Run them, and check that each fails because the behaviour is missing, not because of a typo.
+2. **Write the case tests.** One test for each case, with the case's name. Read [`references/model-to-code.md`](./references/model-to-code.md) for how each part of the model maps to code and tests. Run them, and check that each fails because the behaviour is missing, not because of a typo. Make the stubs throw: an empty stub passes a case that expects nothing.
 3. **Write the domain code:** pure functions that decide and that apply events. No clock, store, network or random source. Stop when the case tests pass.
 4. **Write the handler or projector** against ports, with in-process adapters in the tests.
-5. **Write the adapters this slice needs.** Read [`references/store-and-consumers.md`](./references/store-and-consumers.md) before you touch the event store, the outbox, a consumer or an event's shape. It lists the test each part needs. Write that test first.
+5. **Write the adapters this slice needs.** Read [`references/store-and-consumers.md`](./references/store-and-consumers.md) before you touch the event store, the outbox, a consumer or an event's shape. It lists the test each part needs. Write that test first. Test shared code for what no case reaches: a broken invariant, and a stored history that cannot be.
 6. **Check the boundaries.** Look at the imports: domain and application code use no cloud SDK, database driver or framework, and no file in the slice imports another slice.
 7. **Run the repo's full checks,** then prove the domain logic with `bgr-prove-rules`.
 
@@ -70,13 +70,13 @@ What each slice type needs:
   3. **Shared code touched,** and why.
   4. **Adapter tests** run, and against what. Say plainly if a test ran against a stand-in and not the real store.
   5. **Assumptions.**
-  6. **Not done:** anything the slice will need before production.
+  6. **Not done:** anything the slice will need before production, such as a broker adapter, an entry point, or the process that runs the relay.
 
 ## Done when
 
 - [ ] Every case in the slice file has a passing test with the same name.
 - [ ] Each test was seen to fail before the code existed.
-- [ ] Every test that `store-and-consumers.md` asks for, for the parts this slice has, passes against the real kind of store.
+- [ ] Every test that `store-and-consumers.md` asks for, for the parts this slice has, passes against the real kind of store. For a broker that is not chosen yet, a publisher that records is enough, and the report says so.
 - [ ] The import check in step 6 finds nothing.
 - [ ] The repo's full checks pass.
 - [ ] The model is unchanged, or the change went through `bgr-model-events` first.
