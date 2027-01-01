@@ -1,6 +1,6 @@
 # The event store, the outbox and consumers
 
-How to meet the standard's rules under "Store: event sourcing", and the test that shows each one holds. Use the parts that this slice needs. The SQL is for Postgres, the standard's default; table names are only examples.
+How to meet the standard's rules under "What is written first", "Idempotency" and "Store: event sourcing", and the test that shows each one holds. Use the parts that this slice needs. The SQL is for Postgres, the standard's default; table names are only examples.
 
 ## Ports
 
@@ -41,13 +41,20 @@ The constraint catches a position that is taken, not one beyond the end of the s
 
 Decide again on every try: the answer may now be a refusal. Never retry a refusal. Give the service's database role no right to update or delete events.
 
-**Tests:** two commands on the same stream at the same time, where one wins and the other decides again on the new state; two commands that create the same instance; a conflict that outlasts the tries; an append beyond the end; a failure between two events of one command, which must store neither.
+**Tests:** two commands on the same stream at the same time, where one wins and the other decides again on the new state; two commands that create the same instance, on the store itself if this slice creates nothing; a conflict that outlasts the tries; an append beyond the end; a failure between two events of one command, which must store neither.
 
 ## Repeated commands
 
-A caller that hears nothing will send the command again. Pick one of the strategies in the CQRS rules, and do not count on the lifecycle to catch it: adding the same item twice is often allowed. With a key from the caller, claim the key in the same transaction that appends the events, with a unique constraint on the key (for example a table of keys, or a unique index on the key in `metadata`), so that two requests with the same key cannot both pass. Do not look the key up first and append afterwards: a second request can check before the first commits. On a violation, roll back and answer from the stored record. This holds for a create command too, where each request would otherwise get a new id and write its own stream. The same key with different content is a mistake by the caller: refuse it, do not answer as if it had worked. The issuer counts as content. Check that the issuer is permitted before you look for the key, or the answer tells a stranger what happened.
+A caller that hears nothing will send the command again, and the lifecycle does not always catch it: adding the same item twice is often allowed. The standard's section on idempotency lists the ways to handle a repeat, what each must do, and the tests. If nobody has said which way this command uses, take "by key" and list it as an assumption.
 
-**Test:** the same command twice, and the same key sent at the same time (a create command too), stores its events once, and the second call gets an answer the caller can use; the same key with different content, or from another issuer, is refused.
+By key, in this order:
+
+1. Check that the issuer is permitted. A key answered before that tells a stranger what happened.
+2. Load the stream, then look for the key. The other way round misses a repeat that commits in between, and refuses a command that succeeded.
+3. Decide, then store the key, the issuer, the content and the result with the events, in a table where the key is unique. A key kept only in the events' `metadata` is missed when it comes back for another stream.
+4. If the insert breaks the key's constraint, a copy got there first: roll back and answer from its record. The lookup in step 2 cannot prevent this.
+
+**Tests:** besides the standard's, a create command sent twice at once; the same key for another stream; a repeat that commits between the two reads of step 2.
 
 ## Publish
 

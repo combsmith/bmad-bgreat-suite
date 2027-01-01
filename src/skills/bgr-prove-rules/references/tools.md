@@ -6,7 +6,7 @@ Read only the part for your language. Checked on 2027-01-01 against each tool's 
 
 | Tool | Checked | What its own result hides |
 |---|---|---|
-| StrykerJS | 10.3.0, run | A timeout counts as detected, so a run where every mutant timed out passes at 100. Runtime and compile errors are left out of the score |
+| StrykerJS | 10.3.0, run | A timeout counts as detected, so a run where every mutant timed out passes at 100. Runtime and compile errors are left out of the score. Numbers, entries of a table and the order of checks are not changed |
 | mutmut | 3.10.0, run | `mutmut run` exits 0 when mutants survive. "Killed" includes crashes of pytest. Code outside functions is not changed at all |
 | Gremlins | 0.10.2, run | Timeouts and errors are left out of both percentages. Constants, strings, plain assignments, `!x` and returned errors are not changed |
 | cargo-mutants | docs only | Little: missed mutants and timeouts each have their own exit code |
@@ -34,6 +34,7 @@ npx stryker run --mutate src/domain/tab.ts:10-40            # lines of one file
 
   An `Ignored` mutant fails this check on purpose: a `// Stryker disable` comment or a mutator excluded in the settings can hide a survivor. List the ignored mutants and compare them with the reviewed record. List each `CompileError` mutant too. Once a reviewer has accepted an ignored mutant as equivalent (or a timeout as non-ending), exclude exactly those mutants, matched by file, location and mutator, from the check, and fail on any other.
 
+- If the tests run without type checking, as with vitest or Node's own type stripping, leave Stryker's TypeScript checker off. It would report mutants as `CompileError` that do run, and hide survivors among them.
 - `thresholds.break` makes a low score exit 1. Its default is `null`, which never fails. It does not catch timeouts.
 - `--incremental` reuses old results. It does not notice changes to dependencies, settings or other files. Use `--force` for the scheduled run.
 - Comment for an equivalent mutant: `// Stryker disable next-line <Mutator>: <reason>`. It turns off every mutant of that kind on the line, not just one.

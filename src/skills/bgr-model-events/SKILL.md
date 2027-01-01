@@ -38,10 +38,10 @@ Read the standard and the language before step 1. Use a local checkout if you ha
 | The input has one plain reading, or you chose a name or a boundary | **Assumption** | Go on, and record it |
 | The input never mentions it, but it could add a rule: "is there a limit on bookings?" | **Open question** | Model what the input says, without the extra rule, and ask. It does not block |
 
-- **Who may issue a command is always needed.** If the input does not say, it is a missing fact, never an open question and never `anyone`. If it says who does the work, those are the roles; that nobody else may is an assumption. [`references/writing-the-model.md`](./references/writing-the-model.md) says how to write a command whose issuer is unknown.
+- **Who may issue a command is always needed.** If the input does not say, it is a missing fact, never an open question and never `anyone`. If it says who does the work, those are the roles; that nobody else may is an assumption. If it does not say whether they may do it to any instance or only their own, model the role alone and ask. [`references/writing-the-model.md`](./references/writing-the-model.md) says how to write a command whose issuer is unknown.
 - **Start the `description` of a slice that is not ready with `NOT READY:`** and the missing fact, so that nobody builds it from the file alone. Do not add fields for the rule to come.
 - **A later slice waits too** only if the answer could change an event that it uses.
-- **If the input does not say where the missing rule applies,** do not guess a slice. List it as a story that cannot be modeled yet.
+- **If the input does not say where the missing rule applies,** do not guess a slice. List it as a story that cannot be modeled yet. Do the same with a report or screen that the input names without saying what it shows.
 - **"The dog leaves on the last day" is the normal course, not a limit.** Model the event without a refusal, and ask about the other days as an open question.
 
 If you may not write files, return the files in your answer, and say that the validator has not run.
@@ -77,7 +77,7 @@ Read [`references/finding-the-model.md`](./references/finding-the-model.md) befo
 - [ ] Every complex context has a model, and the validator exits 0 on it. The one exception is a `BLOCKED` run whose only findings are the issuers it asks for. If the validator could not be run, the report says so and the manual check in `writing-the-model.md` is done instead.
 - [ ] Every simple context has its decision and no model.
 - [ ] Every fact from step 1 is traced to a rule or case, or is listed as missing or as not in the model.
-- [ ] Every rule and number in the model comes from the input or a person. A plain reading, and a name that the language requires, is listed as an assumption.
+- [ ] Every rule and number in the model comes from the input or a person. A plain reading, and a name, id or refusal that the language requires, is listed as an assumption.
 - [ ] Every permission in the model comes from the input or a person.
 - [ ] Each slice reads as one story.
 

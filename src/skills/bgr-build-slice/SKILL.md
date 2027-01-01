@@ -19,7 +19,7 @@ The rules live in `combsmith/.github`. This skill says how to do the work; when 
 | CQRS rules | [`docs/agents/cqrs.md`](https://github.com/combsmith/.github/blob/main/docs/agents/cqrs.md) |
 | the language | [`standards/domain-model-language.md`](https://github.com/combsmith/.github/blob/main/standards/domain-model-language.md): what each part of the model means |
 
-Read the first two before step 1, and the language's section on how a command is decided. Use a local checkout if you have one. If a file is not on `main`, it may still be in review: see [combsmith/.github#1878](https://github.com/combsmith/.github/pull/1878) (standard) and [#1879](https://github.com/combsmith/.github/pull/1879) (language). If you cannot read them at all, stop and say so. Do not work from memory of them.
+Read the first two before step 1, and the language's sections on how a command is decided, who may issue it, and the parts that your slice type uses. Use a local checkout if you have one. If a file is not on `main`, it may still be in review: see [combsmith/.github#1878](https://github.com/combsmith/.github/pull/1878) (standard) and [#1879](https://github.com/combsmith/.github/pull/1879) (language). If you cannot read them at all, stop and say so. Do not work from memory of them.
 
 ## Inputs
 
@@ -40,12 +40,12 @@ Stop and report `BLOCKED` if one of these fails. Do not work around it.
 
 **Guided, with a person.** Show the plan from step 1 and agree on it before you write code. Show the failing tests, then the finished slice. Speak in `{communication_language}` if the module is configured.
 
-**Headless, with nobody to ask.** Do not greet, offer menus or wait. Decide technical choices yourself, in line with what the repo already does, and list them as assumptions. A missing domain fact, or a case that disagrees with a rule, is not yours to settle: stop, and report `BLOCKED` with the question.
+**Headless, with nobody to ask.** Do not greet, offer menus or wait. Decide technical choices yourself, in line with what the repo already does, and list them as assumptions. A missing domain fact, a case that disagrees with a rule, or a command for which the rules give no valid outcome is not yours to settle: stop, and report `BLOCKED` with the question.
 
 ## Steps
 
 1. **Look, then plan.** Find what exists: the event store port, the aggregate, other slices, the test runner. Then list the files you will add in the slice's folder, the shared files you will touch and why, and the test for each case. Build shared parts only as far as this slice needs them.
-2. **Write the case tests.** One test for each case, with the case's name. Read [`references/model-to-code.md`](./references/model-to-code.md) for how each part of the model maps to code and tests. Run them, and check that each fails because the behaviour is missing, not because of a typo. Make the stubs throw: an empty stub passes a case that expects nothing.
+2. **Write the case tests.** One test for each case, with the case's name. Read [`references/model-to-code.md`](./references/model-to-code.md) for how each part of the model maps to code and tests. Run them, and check that each fails because the behaviour is missing, not because of a typo. Make the stubs throw, here and in the later steps: an empty stub passes a case that expects nothing. Give them one fixed message, so that no test passes on the text of the error.
 3. **Write the domain code:** pure functions that decide and that apply events. No clock, store, network or random source. Stop when the case tests pass.
 4. **Write the handler or projector** against ports, with in-process adapters in the tests.
 5. **Write the adapters this slice needs.** Read [`references/store-and-consumers.md`](./references/store-and-consumers.md) before you touch the event store, the outbox, a consumer or an event's shape. It lists the test each part needs. Write that test first. Test shared code for what no case reaches: a broken invariant, and a stored history that cannot be.
@@ -70,7 +70,7 @@ What each slice type needs:
   3. **Shared code touched,** and why.
   4. **Adapter tests** run, and against what. Say plainly if a test ran against a stand-in and not the real store.
   5. **Assumptions.**
-  6. **Not done:** anything the slice will need before production, such as a broker adapter, an entry point with the adapter that finds out who the issuer is, or the process that runs the relay.
+  6. **Not done:** anything the slice will need before production, such as a broker adapter, an entry point with the adapter that finds out who the issuer is, or the process that runs the relay. For a view, also who may read it: the model cannot say.
 
 ## Done when
 

@@ -13,7 +13,7 @@ The state is every stored event of the instance, applied in order. The handler o
 
 `decide` follows the fixed order that the language gives under "How a command is decided". Keep that order: it settles which refusal the caller sees when several would fit. The first step, whether the issuer is permitted, is domain logic like the rest. Make it a small pure function of the issuer alone, which `decide` calls first. After the events are applied, check the aggregate's invariants. A broken one is a bug, so fail loudly; it is not a refusal.
 
-Stored events are facts. When `apply` replays them, do not run the command's preconditions again: a rule may have changed since. If `apply` cannot tell the next state, because the event is unknown or no transition fits, fail loudly.
+Stored events are facts. When `apply` replays them, do not run the command's preconditions again: a rule may have changed since. If `apply` cannot tell the next state, because the event is unknown or no transition fits, fail loudly. A `remove` that matches nothing is not such a case: it changes nothing.
 
 ## The issuer
 
@@ -53,7 +53,8 @@ If a second slice needs a rule that lives in the first, move the rule to the agg
 - Compare whole events with every field. A test that only checks the event's type lets a wrong value through.
 - Compare a refusal by its name. "It was refused" passes for the wrong reason.
 - Write the expected values by hand from the case. Do not compute them with the code under test.
-- A case you need but cannot find is a gap in the model. Add it there first.
+- A case for a role may leave out the id, because no rule reads it. Use any invented one.
+- A case you need but cannot find is a gap in the model. If the rules settle the outcome, write the test and report the missing case. If they do not, it is a question: see `BLOCKED`.
 
 ## Types that go wrong
 

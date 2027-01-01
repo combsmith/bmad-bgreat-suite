@@ -32,7 +32,7 @@ Signs of a boundary:
 - A different group sets the rules, or they change for different reasons.
 - One side only needs to know that something happened, not why.
 
-Signs there is none: both sides must be right at the same moment, or you would be splitting by screen, team size or technology.
+Signs there is none: a group only acts on the thing and does not set its rules, both sides must be right at the same moment, or you would be splitting by screen, team size or technology.
 
 A model cannot refer to another context. What comes in is an external input with a translation. What goes out is a published event, which is a contract.
 
@@ -45,6 +45,8 @@ Start from the rules, not the nouns. For each rule ask: **what must be looked at
 1. Make the thing the rule is really about its own aggregate. "No two bookings of a room overlap" is a rule about the room's calendar, not about a booking.
 2. Accept that it can be broken for a short time, and add an automation that puts it right.
 3. Carry the other fact in the command, and accept that it may be out of date.
+
+If the rule is only that something must be unique, the standard also allows a unique constraint. The language cannot express that, so report it as not in the model.
 
 Headless: take the first when the input says the rule must never be broken. If it names the rule but not how strict it is, that is a missing fact.
 
@@ -70,7 +72,7 @@ A role is the capacity someone acts in, not a job title or an account. How a per
 - For each screen, report or decision: what does it need to show? That is the read model. Trace every field back to an event. A field with no event behind it is a missing event, or a missing field on one.
 - For each "when this happens, then do that": that is an automation. Say what it does when its condition is false.
 
-A slice is the right size when it can be built, shown and accepted on its own. Order slices so that each uses only events that an earlier one records, and an automation comes after the command it issues. A view may come as soon as its first event is there, and grow.
+A slice is the right size when it can be built, shown and accepted on its own. Order slices so that each accepted case uses only events that an earlier slice records (a refused case may use a later one), and an automation comes after the command it issues. A view may come as soon as its first event is there, and grow.
 
 **For each automation, ask what happens if it runs before its target exists,** or after the target has moved on. Its command is then refused. Say whether that is fine or needs a retry.
 
