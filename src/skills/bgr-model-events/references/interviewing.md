@@ -77,7 +77,13 @@ The person may jump about. Take the answer, file it where it belongs, and come b
 
 **"I don't know" is a fine answer.** Ask who might, record it as OPEN, and go on. Do not press, and do not offer a number of your own.
 
-**"There is no rule", or "that has never come up", is another answer.** It is not a "no". If the service can work without a rule, record it as assumed, "no rule known", and model none. If it cannot, as with who may do something, it is OPEN and needs a decision. At the end of each part, ask once for all of these who could take it. Write "no rule known" only for what you have asked.
+**"There is no rule", or "that has never come up", is another answer.** It is not a "no". If the service can work without a rule, record it as assumed, "no rule known", and model none. If it cannot, as with who may do something, it needs a decision: see below. Write "no rule known" only for what you have asked.
+
+**When nobody has a rule about who may do something,** propose the narrowest role that fits what they have told you, and ask for a decision: "Nobody has settled who may cancel a booking for someone else. I suggest only the office. If that is yours to decide, shall we make it the rule?" This is the one place where you suggest an answer.
+
+- They accept it or name another role: it is **known**, with the source "decided in answer 31".
+- It is not theirs to decide, or they will not: it is OPEN, with who could decide, and it holds up the slice. Silence, or a general "nothing wrong" when you say things back, is not a decision.
+- They think a rule exists but do not know it: that is "I don't know". Make no proposal.
 
 **Contradictions.** When an answer disagrees with the brief or an earlier answer, put both to the person at once: "The brief says two days, and you said three. Which is right?" Record both and the outcome. If they cannot say, or know of no such rule, it is OPEN. Never pick one yourself, even when one seems to be a slip.
 
