@@ -19,7 +19,7 @@ The rules live in `combsmith/.github`. This skill says how to do the work; when 
 | the language | [`standards/domain-model-language.md`](https://github.com/combsmith/.github/blob/main/standards/domain-model-language.md), with its schema and examples in `standards/domain-model/` |
 | CQRS rules | [`docs/agents/cqrs.md`](https://github.com/combsmith/.github/blob/main/docs/agents/cqrs.md) |
 
-Read the standard and the language before step 1. Use a local checkout if you have one. If a file is not on `main`, it may still be in review: see [combsmith/.github#1878](https://github.com/combsmith/.github/pull/1878) (standard) and [#1879](https://github.com/combsmith/.github/pull/1879) (language). If you cannot read them at all, stop and say so. Do not work from memory of them.
+Read the standard and the language before step 1; in guided mode the language can wait until the interview is done. Use a local checkout if you have one. If something is not on `main`, it may still be in review: see [combsmith/.github#1878](https://github.com/combsmith/.github/pull/1878) (standard) and [#1893](https://github.com/combsmith/.github/pull/1893) (the `version` of a model, and the rules for changing one). If you cannot read them at all, stop and say so. Do not work from memory of them.
 
 ## Inputs
 
@@ -28,7 +28,7 @@ Read the standard and the language before step 1. Use a local checkout if you ha
 
 ## Two ways to run
 
-**Guided, with a person.** Take one step at a time, show what you have, and ask about what is missing. Ask for facts ("How many times can a loan be renewed?", "Who may renew it?"), not for modeling decisions. Speak in `{communication_language}` if the module is configured.
+**Guided, with a person.** Interview them as [`references/interviewing.md`](./references/interviewing.md) says: one question at a time, in their words, about facts and never about modeling. It keeps a file of what is known, assumed and open, so that it can stop and resume. If that file exists, go on from it. Speak in `{communication_language}` if the module is configured.
 
 **Headless, with nobody to ask.** Do not greet, offer menus or wait. Work from the input alone, and sort every gap into one of three lists:
 
@@ -49,7 +49,7 @@ If you may not write files, return the files in your answer, and say that the va
 
 ## Steps
 
-Read [`references/finding-the-model.md`](./references/finding-the-model.md) before step 1. It has the questions to ask and the traps.
+Read [`references/finding-the-model.md`](./references/finding-the-model.md) before step 1. It has the questions to settle and the traps.
 
 1. **Collect the facts.** List every rule, limit, state, outcome and role in the input, and who may do what, each with where it came from.
 2. **Storm the events.** Put them on a timeline, in the business's own words. Walk it forward for the normal course, then again for what can go wrong, run late or be undone.
@@ -57,13 +57,14 @@ Read [`references/finding-the-model.md`](./references/finding-the-model.md) befo
 4. **Choose the path for each context** with the standard's table. Give the facts that decided it. For a complex context, also choose how its rules will be proved, from the standard's table under "Which to choose". If the input does not say whether the service itself moves or holds money, or could hurt someone if it fails, give your reading and ask. Record both in the architecture document, or put the text to record in your report if there is none. **A simple context stops here:** it has no event model.
 5. **Find the aggregates.** Group the events that share a rule which must hold at every moment. Keep each aggregate as small as its rules allow.
 6. **Add the edges and cut the slices,** using the standard's slice types. For each command, find who may issue it, and whether that is for any instance or only their own. Settle how it handles being sent twice, with the check in `finding-the-model.md`. A slice that needs two commands is two slices.
-7. **Write the YAML.** Read [`references/writing-the-model.md`](./references/writing-the-model.md) first. Write the context file, then one file for each slice with its cases.
+7. **Write the YAML.** Read [`references/writing-the-model.md`](./references/writing-the-model.md) first. Write the context file, with its `version` set, or raised if the model existed, then one file for each slice with its cases.
 8. **Validate,** and fix until it passes. Fix the model, not the message: when a case and a rule disagree, go back to the facts to see which is wrong. If the facts do not say, that is a missing fact.
-9. **Read it back.** For each fact from step 1, name the rule or case that holds it, or say why the model cannot hold it.
+9. **Read it back.** For each fact from step 1, name the rule or case that holds it, or say why the model cannot hold it. Then go the other way: for each precondition and limit, each role that is permitted or refused, and each state in which the lifecycle refuses an event, name the fact it comes from. One without a fact comes out, or is listed as an assumption.
 
 ## Output
 
 - `_bmad-output/planning-artifacts/event-model/<context>/context.yaml` and `slices/<slice>.yaml`, for each complex context.
+- In guided mode, `<process>-interview.md` beside them.
 - A report, in this order:
   1. **Status:** `DONE`, or `BLOCKED` with each missing fact as a question and the slices it holds up.
   2. **Path** for each context, and why, with the choice of how to prove its rules.
@@ -76,6 +77,8 @@ Read [`references/finding-the-model.md`](./references/finding-the-model.md) befo
 ## Done when
 
 - [ ] Every complex context has a model, and the validator exits 0 on it. The one exception is a `BLOCKED` run whose only findings are the issuers it asks for. If the validator could not be run, the report says so and the manual check in `writing-the-model.md` is done instead.
+- [ ] The `version` of each model is set, or raised as far as its changes ask. A breaking change also has a person's approval, or the report asks for it: the number is not an approval.
+- [ ] Guided: every need in the interview file is known, assumed with a reason, or listed in the report as open.
 - [ ] Every simple context has its decision and no model.
 - [ ] Every fact from step 1 is traced to a rule or case, or is listed as missing or as not in the model.
 - [ ] Every rule and number in the model comes from the input or a person. A plain reading, and a name, id or refusal that the language requires, is listed as an assumption.
