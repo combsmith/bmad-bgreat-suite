@@ -76,6 +76,8 @@ Callers retry, and a retry can arrive late. The standard's table under "Repeated
 
 Do not add a rule to the business only to make a repeat safe. Use `by: key`.
 
+A key stops a copy, not a person who acts on an old message again: that is a new command. If the business says this happens, it needs a rule of its own, such as refusing a message older than the last one acted on.
+
 ## Edges and slices
 
 - For each event: who or what causes it, and with what information? That is the command, and who may issue it.

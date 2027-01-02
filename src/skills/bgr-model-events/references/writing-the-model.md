@@ -4,12 +4,16 @@ The language reference defines every field and operator. Keep it open, and copy 
 
 ## Order of writing
 
+Start a new context file with `version: "1.0.0"`, beside `language` and `context`. Slice files have no `version`.
+
 1. Roles, enums and value types, with their limits.
 2. Aggregates: identity, state, invariants, refusals, and a lifecycle if there are real states.
 3. Events and what each one changes.
 4. Commands: who may issue them, how they handle a repeat, fields, preconditions with a rejection each, and the events they emit.
 5. Read models, queries, policies, external inputs and translations.
 6. Slice files, each with its cases.
+
+**When you change a model that exists,** raise `version` in the same change: MAJOR for a breaking change, MINOR for a safe change in meaning, PATCH for wording or cases. [Domain model changes](https://github.com/combsmith/.github/blob/main/standards/domain-model-changes.md) says which is which and gives the script that checks it, `scripts/compare-domain-models.py`. A breaking change still needs a person's approval. Headless, make it only if the input asks for it, and ask for the approval in your report.
 
 ## Where a rule goes
 
@@ -30,7 +34,7 @@ The language reference defines every field and operator. Keep it open, and copy 
 
 **State that is not there yet,** such as a price before the quote, is an optional field, read with `or_else` or `unwrap`. Choose the fallback so that it can never make a wrong command pass.
 
-**A date or an instant?** Use `date` when the business counts in days, `instant` when the hour matters. A limit in hours needs an instant.
+**A date or an instant?** Use `date` when the business counts in days, `instant` when the hour matters. A limit in hours needs an instant. The language adds days only: for minutes, months or working days, let the command carry the date or moment worked out outside, and say so under "Not in the model".
 
 ## Cases
 
@@ -56,7 +60,7 @@ The language reference defines every field and operator. Keep it open, and copy 
 
 The validator is `scripts/validate-domain-model.py` in `combsmith/.github`. Do not copy it or the schema into the product repo.
 
-Once a `standards/vX.Y.Z` release contains it, use that release. Until then use a checkout of `main`, or of the pull request's branch if it has not merged, and name the commit in your report.
+Once a `standards/vX.Y.Z` release contains it, use that release. Until then use a checkout of `main` and name the commit in your report. While [#1893](https://github.com/combsmith/.github/pull/1893) is in review, use its branch: `main` still rejects `version`.
 
 It needs Python 3.10 or later (check `python3 --version`), and it reads a model only from inside the working directory. So run it **from the product repo**, with a relative path to the model:
 
